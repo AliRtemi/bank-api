@@ -1,0 +1,139 @@
+@host = http://localhost:5129
+@customerId = PASTE_CUSTOMER_ID_HERE
+@account1Id = PASTE_ACCOUNT_1_ID_HERE
+@account2Id = PASTE_ACCOUNT_2_ID_HERE
+
+### 1. Create a Customer (201 Created + Location + X-Correlation-Id)
+POST {{host}}/api/customers
+Content-Type: application/json
+X-Correlation-Id: test-corr-123
+
+{
+  "fullName": "Salma Ali",
+  "email": "salma@example.com",
+  "phoneNumber": "0912345678"
+}
+
+### 2. Create Customer without email (400 ValidationProblemDetails)
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Salma Ali",
+  "phoneNumber": "0912345678"
+}
+
+### 3. Get Customers (Paged + Search)
+GET {{host}}/api/customers?page=1&pageSize=5&search=salma
+Accept: application/json
+
+### 4. Get Customers with pageSize=500 (400 Bad Request)
+GET {{host}}/api/customers?page=1&pageSize=500
+Accept: application/json
+
+### 5. Get Customer by ID (200 OK)
+GET {{host}}/api/customers/{{customerId}}
+Accept: application/json
+
+### 6. Get Unknown Customer (404 ProblemDetails + traceId)
+GET {{host}}/api/customers/00000000-0000-0000-0000-000000000001
+Accept: application/json
+
+### 7. Get Invalid Guid route (404 from :guid constraint)
+GET {{host}}/api/customers/abc
+Accept: application/json
+
+### 8. Update Customer (204 No Content)
+PUT {{host}}/api/customers/{{customerId}}
+Content-Type: application/json
+
+{
+  "fullName": "Salma Ali Updated",
+  "email": "salma.new@example.com",
+  "phoneNumber": "0912345679"
+}
+
+### 9. Open Account 1 (201 Created + 12-digit AccountNumber + Status Active)
+POST {{host}}/api/customers/{{customerId}}/accounts
+Content-Type: application/json
+
+{
+  "type": "Savings",
+  "openingDeposit": 250.00
+}
+
+### 10. Open Account 2 (for transfer testing)
+POST {{host}}/api/customers/{{customerId}}/accounts
+Content-Type: application/json
+
+{
+  "type": "Checking",
+  "openingDeposit": 100.00
+}
+
+### 11. List Accounts for Customer (200 OK)
+GET {{host}}/api/customers/{{customerId}}/accounts
+Accept: application/json
+
+### 12. Get Account by ID (200 OK)
+GET {{host}}/api/accounts/{{account1Id}}
+Accept: application/json
+
+### 13. Get Unknown Account (404 ProblemDetails)
+GET {{host}}/api/accounts/00000000-0000-0000-0000-000000000001
+Accept: application/json
+
+### 14. Deposit into Account 1 (200 OK)
+POST {{host}}/api/accounts/{{account1Id}}/deposit
+Content-Type: application/json
+
+{
+  "amount": 50.00,
+  "reference": "Cash deposit"
+}
+
+### 15. Withdraw from Account 1 (200 OK)
+POST {{host}}/api/accounts/{{account1Id}}/withdraw
+Content-Type: application/json
+
+{
+  "amount": 25.00,
+  "reference": "ATM"
+}
+
+### 16. Withdraw more than balance (422 Unprocessable Entity)
+POST {{host}}/api/accounts/{{account1Id}}/withdraw
+Content-Type: application/json
+
+{
+  "amount": 999999.00,
+  "reference": "Too much"
+}
+
+### 17. Transfer from Account 1 to Account 2 (200 OK, TransferOut + TransferIn)
+POST {{host}}/api/transfers
+Content-Type: application/json
+
+{
+  "fromAccountId": "{{account1Id}}",
+  "toAccountId": "{{account2Id}}",
+  "amount": 50.00,
+  "reference": "Rent"
+}
+
+### 18. Transfer to the same account (422 Unprocessable Entity)
+POST {{host}}/api/transfers
+Content-Type: application/json
+
+{
+  "fromAccountId": "{{account1Id}}",
+  "toAccountId": "{{account1Id}}",
+  "amount": 10.00
+}
+
+### 19. Get Transactions for Account 1 (newest first)
+GET {{host}}/api/accounts/{{account1Id}}/transactions
+Accept: application/json
+
+### 20. Delete Customer (204 No Content)
+DELETE {{host}}/api/customers/{{customerId}}
