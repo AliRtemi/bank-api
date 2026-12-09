@@ -34,6 +34,7 @@ builder.Services.AddProblemDetails(); // Registers IProblemDetailsService [12]
 builder.Services.AddExceptionHandler<BankExceptionHandler>(); // Registered as Singleton [12]
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 
 // Register ICustomerService as Singleton so the in-memory list persists while testing
