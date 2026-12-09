@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WebApplication1.Classes;
+using BankApi.Domain.Entities;
+using BankApi.Domain.Enums;
 
 namespace WebApplication1.Infrastructure.Persistence.Configurations;
 
@@ -24,7 +26,7 @@ public class TransactionConfiguration : IEntityTypeConfiguration<Transaction>
         var seedDate = new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
         builder.HasData(
-            new Transaction
+            new
             {
                 Id = Guid.Parse("b11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b01"),
                 AccountId = Guid.Parse("a11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b01"),
@@ -34,7 +36,7 @@ public class TransactionConfiguration : IEntityTypeConfiguration<Transaction>
                 Reference = "Opening deposit",
                 CreatedAt = seedDate
             },
-            new Transaction
+            new
             {
                 Id = Guid.Parse("b11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b02"),
                 AccountId = Guid.Parse("a11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b02"),
@@ -44,7 +46,7 @@ public class TransactionConfiguration : IEntityTypeConfiguration<Transaction>
                 Reference = "Opening deposit",
                 CreatedAt = seedDate
             },
-            new Transaction
+            new
             {
                 Id = Guid.Parse("b11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b03"),
                 AccountId = Guid.Parse("a11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b03"),

@@ -18,4 +18,9 @@
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\BankApi.Application\BankApi.Application.csproj" />
+    <ProjectReference Include="..\BankApi.Infrastructure\BankApi.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -2,6 +2,8 @@
 using WebApplication1.Classes;
 using WebApplication1.Exceptions;
 using WebApplication1.Infrastructure.Persistence;
+using BankApi.Domain.Entities;
+using BankApi.Domain.Enums;
 
 namespace WebApplication1.Services;
 
