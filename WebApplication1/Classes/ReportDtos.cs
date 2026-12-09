@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using BankApi.Domain.Entities;
+using BankApi.Domain.Enums;
 
 namespace WebApplication1.Classes;
 

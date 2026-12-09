@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WebApplication1.Classes;
+using BankApi.Domain.Entities;
+using BankApi.Domain.Enums;
 
 namespace WebApplication1.Infrastructure.Persistence.Configurations;
 
@@ -25,7 +27,7 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
         var seedDate = new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
         builder.HasData(
-            new Account
+            new
             {
                 Id = Guid.Parse("a11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b01"),
                 AccountNumber = "100000000001",
@@ -35,7 +37,7 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
                 Status = AccountStatus.Active,
                 OpenedAt = seedDate
             },
-            new Account
+            new
             {
                 Id = Guid.Parse("a11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b02"),
                 AccountNumber = "100000000002",
@@ -45,7 +47,7 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
                 Status = AccountStatus.Active,
                 OpenedAt = seedDate
             },
-            new Account
+            new
             {
                 Id = Guid.Parse("a11c2a3e-0b7d-4c55-9a51-1d2e3f4a5b03"),
                 AccountNumber = "100000000003",

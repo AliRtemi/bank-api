@@ -66,7 +66,7 @@ namespace WebApplication1.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Accounts");
+                    b.ToTable("Accounts", (string)null);
 
                     b.HasData(
                         new
@@ -134,7 +134,7 @@ namespace WebApplication1.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers");
+                    b.ToTable("Customers", (string)null);
 
                     b.HasData(
                         new
@@ -190,7 +190,7 @@ namespace WebApplication1.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId", "CreatedAt");
 
-                    b.ToTable("Transactions");
+                    b.ToTable("Transactions", (string)null);
 
                     b.HasData(
                         new

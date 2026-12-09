@@ -2,6 +2,8 @@
 using WebApplication1.Classes;
 using WebApplication1.Exceptions;
 using WebApplication1.Infrastructure.Persistence;
+using BankApi.Domain.Entities;
+using BankApi.Domain.Enums;
 
 namespace WebApplication1.Services;
 
@@ -22,20 +24,17 @@ public class AccountService(BankDbContext db) : IAccountService
         }
         while (await db.Accounts.AnyAsync(a => a.AccountNumber == accountNumber, cancellationToken));
 
-        var account = new Account
-        {
-            Id = Guid.NewGuid(),
-            AccountNumber = accountNumber,
-            CustomerId = customerId,
-            Type = request.Type!.Value,
-            Balance = request.OpeningDeposit,
-            Status = AccountStatus.Active,
-            OpenedAt = DateTimeOffset.UtcNow
-        };
-
+        var now = DateTimeOffset.UtcNow;
+        var account = Account.Open(customerId, accountNumber, request.Type!.Value, now);
         db.Accounts.Add(account);
-        await db.SaveChangesAsync(cancellationToken);
 
+        if (request.OpeningDeposit > 0m)
+        {
+            var openingTx = account.Deposit(request.OpeningDeposit, "Opening deposit", now);
+            db.Transactions.Add(openingTx);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
         return account.ToResponse();
     }
 

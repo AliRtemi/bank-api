@@ -2,6 +2,9 @@
 using WebApplication1.Classes;
 using WebApplication1.Exceptions;
 using WebApplication1.Infrastructure.Persistence;
+using BankApi.Domain.Entities;
+using BankApi.Domain.Enums;
+
 
 namespace WebApplication1.Services;
 
@@ -16,19 +19,14 @@ public class TransactionService(
             .FirstOrDefaultAsync(a => a.Id == accountId, cancellationToken)
             ?? throw new NotFoundException("Account", accountId);
 
-        EnsureActive(account);
-
-        account.Balance += request.Amount;
-
-        var tx = CreateTransaction(
-            account.Id, TransactionType.Deposit, request.Amount, account.Balance, request.Reference);
-
+        var tx = account.Deposit(request.Amount, request.Reference, DateTimeOffset.UtcNow);
         db.Transactions.Add(tx);
+
         try
         {
         await db.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception ex)
+        catch (DbUpdateConcurrencyException ex)
         {
             logger.LogWarning(ex, "Concurrency conflict on account {AccountId}", accountId);
             throw new BusinessRuleException(
@@ -47,24 +45,14 @@ public class TransactionService(
             .FirstOrDefaultAsync(a => a.Id == accountId, cancellationToken)
             ?? throw new NotFoundException("Account", accountId);
 
-        EnsureActive(account);
-
-        if (account.Balance < request.Amount)
-        {
-            throw new BusinessRuleException("Insufficient funds.");
-        }
-
-        account.Balance -= request.Amount;
-
-        var tx = CreateTransaction(
-            account.Id, TransactionType.Withdrawal, request.Amount, account.Balance, request.Reference);
-
+        var tx = account.Withdraw(request.Amount, request.Reference, DateTimeOffset.UtcNow);
         db.Transactions.Add(tx);
+
         try
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception ex)
+        catch (DbUpdateConcurrencyException ex)
         {
             logger.LogWarning(ex, "Concurrency conflict on account {AccountId}", accountId);
             throw new BusinessRuleException(
@@ -97,26 +85,14 @@ public class TransactionService(
             .FirstOrDefaultAsync(a => a.Id == toId, cancellationToken)
             ?? throw new NotFoundException("Account", toId);
 
-        EnsureActive(from);
-        EnsureActive(to);
-
-        if (from.Balance < request.Amount)
-        {
-            throw new BusinessRuleException("Insufficient funds.");
-        }
-
-        from.Balance -= request.Amount;
-        to.Balance += request.Amount;
-
+        var now = DateTimeOffset.UtcNow;
         var reference = string.IsNullOrWhiteSpace(request.Reference)
             ? $"TRF-{Guid.NewGuid().ToString("N")[..8]}"
             : request.Reference;
 
-        var outTx = CreateTransaction(from.Id, TransactionType.TransferOut, request.Amount, from.Balance, reference);
-        var inTx = CreateTransaction(to.Id, TransactionType.TransferIn, request.Amount, to.Balance, reference);
-
+        var outTx = from.TransferOut(request.Amount, reference, now);
+        var inTx = to.TransferIn(request.Amount, reference, now);
         db.Transactions.AddRange(outTx, inTx);
-
 
         try
         {
@@ -153,25 +129,4 @@ public class TransactionService(
                 t.Id, t.AccountId, t.Type, t.Amount, t.BalanceAfter, t.Reference, t.CreatedAt))
             .ToListAsync(cancellationToken);
     }
-
-    private static void EnsureActive(Account account)
-    {
-        if (account.Status != AccountStatus.Active)
-        {
-            throw new BusinessRuleException("Account is not active.", StatusCodes.Status409Conflict);
-        }
-    }
-
-    private static Transaction CreateTransaction(
-        Guid accountId, TransactionType type, decimal amount, decimal balanceAfter, string? reference) =>
-        new()
-        {
-            Id = Guid.NewGuid(),
-            AccountId = accountId,
-            Type = type,
-            Amount = amount,
-            BalanceAfter = balanceAfter,
-            Reference = reference,
-            CreatedAt = DateTimeOffset.UtcNow
-        };
 }
