@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using BankApi.Domain.Exceptions;
+using BankApi.Application.Common.Exceptions;
 
 
 
@@ -20,7 +21,7 @@ public sealed class BankExceptionHandler(
         // Map domain exceptions to appropriate HTTP status codes &amp; titles [10]
         var (status, title) = exception switch
         {
-            NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
+            NotFoundExceptions => (StatusCodes.Status404NotFound, "Not found"),
             DomainException => (StatusCodes.Status422UnprocessableEntity, "Business rule violated"),
             BusinessRuleException e => (e.StatusCode, "Business rule violated"),
             OperationCanceledException => (499, "Request canceled"),

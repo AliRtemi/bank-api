@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using WebApplication1.Classes;
-using WebApplication1.Services;
+using BankApi.Application.Customers;
+using BankApi.Application.Reports;
 
 namespace WebApplication1.Controllers;
 
