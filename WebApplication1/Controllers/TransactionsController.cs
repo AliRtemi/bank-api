@@ -4,6 +4,7 @@ using BankApi.Application.Accounts.Queries.GetAccountTransactions;
 using BankApi.Application.Transactions;
 using BankApi.Application.Transfers.Commands.Transfer;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
@@ -12,6 +13,7 @@ namespace WebApplication1.Controllers;
 [ApiController]
 [Produces("application/json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+[Authorize]
 public sealed class TransactionsController(ISender sender) : ControllerBase
 {
     /// <summary>Deposits money into an active or frozen account.</summary>

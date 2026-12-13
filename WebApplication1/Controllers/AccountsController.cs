@@ -3,6 +3,7 @@ using BankApi.Application.Accounts.Commands.OpenAccount;
 using BankApi.Application.Accounts.Queries.GetAccountById;
 using BankApi.Application.Accounts.Queries.GetCustomerAccounts;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
@@ -11,6 +12,7 @@ namespace WebApplication1.Controllers;
 [ApiController]
 [Produces("application/json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+[Authorize]
 public sealed class AccountsController(ISender sender) : ControllerBase
 {
     /// <summary>Opens a new account for an existing customer.</summary>

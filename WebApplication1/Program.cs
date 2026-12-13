@@ -1,8 +1,16 @@
 using System.Reflection;
+using System.Text;
 using System.Text.Json.Serialization;
 using BankApi.Application;
+using BankApi.Application.Common.Abstractions;
+using BankApi.Application.Common.Options;
+using BankApi.Domain.Entities;
+using BankApi.Domain.Enums;
 using BankApi.Infrastructure;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using WebApplication1.Auth;
 using WebApplication1.Exceptions;
 using WebApplication1.MiddleWare;
 
@@ -21,6 +29,19 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Customers, accounts and money movements."
     });
 
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste the access token from POST /api/auth/login"
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(
         Path.Combine(AppContext.BaseDirectory, xmlFile),
@@ -30,10 +51,62 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
+var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+    ?? throw new InvalidOperationException("Jwt configuration section is missing.");
+
+if (string.IsNullOrWhiteSpace(jwt.SigningKey) || Encoding.UTF8.GetByteCount(jwt.SigningKey) < 32)
+{
+    throw new InvalidOperationException("Jwt:SigningKey must be configured in user-secrets and be at least 32 bytes.");
+}
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BankExceptionHandler>();
 
 var app = builder.Build();
+
+// Seed one default Admin user in Development if not already present
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+    var passwords = scope.ServiceProvider.GetRequiredService<IPasswordService>();
+    var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+    if (!await users.EmailExistsAsync("admin@bank.local", CancellationToken.None))
+    {
+        var admin = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "admin@bank.local",
+            Role = UserRole.Admin
+        };
+        admin.PasswordHash = passwords.Hash(admin, "Admin-Pass-2026!");
+        users.Add(admin);
+        await uow.SaveChangesAsync(CancellationToken.None);
+    }
+}
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
@@ -44,6 +117,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseAuthentication(); // MUST be before UseAuthorization!
 app.UseAuthorization();
 app.MapControllers();
 

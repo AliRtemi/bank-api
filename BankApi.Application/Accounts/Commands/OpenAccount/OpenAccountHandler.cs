@@ -14,11 +14,15 @@ public sealed class OpenAccountHandler(
     ITransactionRepository transactions,
     IUnitOfWork unitOfWork,
     IClock clock,
-    IAccountNumberGenerator accountNumberGenerator) : IRequestHandler<OpenAccountCommand, AccountResponse>
+    IAccountNumberGenerator accountNumberGenerator,
+    ICurrentUser currentUser) : IRequestHandler<OpenAccountCommand, AccountResponse>
 {
     public async Task<AccountResponse> Handle(
         OpenAccountCommand cmd, CancellationToken cancellationToken)
     {
+        if (!currentUser.IsAdmin && cmd.CustomerId != currentUser.CustomerId)
+            throw new ForbiddenAccessException();
+
         if (!await customers.ExistsAsync(cmd.CustomerId, cancellationToken))
         {
             throw new NotFoundExceptions("Customer", cmd.CustomerId);

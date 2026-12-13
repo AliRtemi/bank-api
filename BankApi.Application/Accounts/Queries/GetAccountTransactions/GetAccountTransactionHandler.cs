@@ -7,15 +7,17 @@ namespace BankApi.Application.Accounts.Queries.GetAccountTransactions;
 
 public sealed class GetAccountTransactionsHandler(
     IAccountRepository accounts,
-    IAccountQueries queries) : IRequestHandler<GetAccountTransactionsQuery, IReadOnlyList<TransactionResponse>>
+    IAccountQueries queries,
+    ICurrentUser currentUser) : IRequestHandler<GetAccountTransactionsQuery, IReadOnlyList<TransactionResponse>>
 {
     public async Task<IReadOnlyList<TransactionResponse>> Handle(
         GetAccountTransactionsQuery query, CancellationToken cancellationToken)
     {
-        if (!await accounts.ExistsAsync(query.AccountId, cancellationToken))
-        {
-            throw new NotFoundExceptions("Account", query.AccountId);
-        }
+        var account = await accounts.GetByIdAsync(query.AccountId, cancellationToken)
+            ?? throw new NotFoundExceptions("Account", query.AccountId);
+
+        if (!currentUser.IsAdmin && account.CustomerId != currentUser.CustomerId)
+            throw new ForbiddenAccessException();
 
         return await queries.GetTransactionsAsync(query.AccountId, cancellationToken);
     }

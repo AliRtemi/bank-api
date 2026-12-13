@@ -11,4 +11,10 @@
 
     public sealed class ConcurrencyException(string message, Exception? inner = null)
     : Exception(message, inner);
+
+    public sealed class UnauthorizedException(string message = "Invalid email or password.")
+    : Exception(message);
+
+    public sealed class ForbiddenAccessException(string message = "You are not allowed to access this resource.")
+        : Exception(message);
 }

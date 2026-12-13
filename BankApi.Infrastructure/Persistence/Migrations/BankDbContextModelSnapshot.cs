@@ -22,7 +22,7 @@ namespace BankApi.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("WebApplication1.Classes.Account", b =>
+            modelBuilder.Entity("BankApi.Domain.Entities.Account", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -66,7 +66,7 @@ namespace BankApi.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Accounts", (string)null);
+                    b.ToTable("Accounts");
 
                     b.HasData(
                         new
@@ -77,8 +77,7 @@ namespace BankApi.Infrastructure.Persistence.Migrations
                             CustomerId = new Guid("8f1c2a3e-0b7d-4c55-9a51-1d2e3f4a5b01"),
                             OpenedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Status = "Active",
-                            Type = "Checking",
-                            Version = 0u
+                            Type = "Checking"
                         },
                         new
                         {
@@ -88,8 +87,7 @@ namespace BankApi.Infrastructure.Persistence.Migrations
                             CustomerId = new Guid("8f1c2a3e-0b7d-4c55-9a51-1d2e3f4a5b01"),
                             OpenedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Status = "Active",
-                            Type = "Savings",
-                            Version = 0u
+                            Type = "Savings"
                         },
                         new
                         {
@@ -99,12 +97,11 @@ namespace BankApi.Infrastructure.Persistence.Migrations
                             CustomerId = new Guid("8f1c2a3e-0b7d-4c55-9a51-1d2e3f4a5b02"),
                             OpenedAt = new DateTimeOffset(new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Status = "Active",
-                            Type = "Checking",
-                            Version = 0u
+                            Type = "Checking"
                         });
                 });
 
-            modelBuilder.Entity("WebApplication1.Classes.Customer", b =>
+            modelBuilder.Entity("BankApi.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -134,7 +131,7 @@ namespace BankApi.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers", (string)null);
+                    b.ToTable("Customers");
 
                     b.HasData(
                         new
@@ -157,7 +154,7 @@ namespace BankApi.Infrastructure.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WebApplication1.Classes.Transaction", b =>
+            modelBuilder.Entity("BankApi.Domain.Entities.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -190,7 +187,7 @@ namespace BankApi.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId", "CreatedAt");
 
-                    b.ToTable("Transactions", (string)null);
+                    b.ToTable("Transactions");
 
                     b.HasData(
                         new
@@ -225,9 +222,43 @@ namespace BankApi.Infrastructure.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WebApplication1.Classes.Account", b =>
+            modelBuilder.Entity("BankApi.Domain.Entities.User", b =>
                 {
-                    b.HasOne("WebApplication1.Classes.Customer", "Customer")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("BankApi.Domain.Entities.Account", b =>
+                {
+                    b.HasOne("BankApi.Domain.Entities.Customer", "Customer")
                         .WithMany("Accounts")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -236,9 +267,9 @@ namespace BankApi.Infrastructure.Persistence.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("WebApplication1.Classes.Transaction", b =>
+            modelBuilder.Entity("BankApi.Domain.Entities.Transaction", b =>
                 {
-                    b.HasOne("WebApplication1.Classes.Account", "Account")
+                    b.HasOne("BankApi.Domain.Entities.Account", "Account")
                         .WithMany("Transactions")
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -247,12 +278,22 @@ namespace BankApi.Infrastructure.Persistence.Migrations
                     b.Navigation("Account");
                 });
 
-            modelBuilder.Entity("WebApplication1.Classes.Account", b =>
+            modelBuilder.Entity("BankApi.Domain.Entities.User", b =>
+                {
+                    b.HasOne("BankApi.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("BankApi.Domain.Entities.Account", b =>
                 {
                     b.Navigation("Transactions");
                 });
 
-            modelBuilder.Entity("WebApplication1.Classes.Customer", b =>
+            modelBuilder.Entity("BankApi.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Accounts");
                 });

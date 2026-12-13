@@ -14,7 +14,8 @@ public sealed class TransferHandler(
     IUnitOfWork unitOfWork,
     IClock clock,
     ILogger<TransferHandler> logger,
-    IPublisher publisher) : IRequestHandler<TransferCommand, IReadOnlyList<TransactionResponse>>
+    IPublisher publisher,
+    ICurrentUser currentUser) : IRequestHandler<TransferCommand, IReadOnlyList<TransactionResponse>>
 {
     public async Task<IReadOnlyList<TransactionResponse>> Handle(
         TransferCommand cmd, CancellationToken cancellationToken)
@@ -26,6 +27,9 @@ public sealed class TransferHandler(
 
         var from = await accounts.GetByIdAsync(cmd.FromAccountId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", cmd.FromAccountId);
+
+        if (!currentUser.IsAdmin && from.CustomerId != currentUser.CustomerId)
+            throw new ForbiddenAccessException();
 
         var to = await accounts.GetByIdAsync(cmd.ToAccountId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", cmd.ToAccountId);

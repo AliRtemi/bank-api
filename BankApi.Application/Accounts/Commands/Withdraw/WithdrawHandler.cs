@@ -12,13 +12,17 @@ public sealed class WithdrawHandler(
     ITransactionRepository transactions,
     IUnitOfWork unitOfWork,
     IClock clock,
-    ILogger<WithdrawHandler> logger) : IRequestHandler<WithdrawCommand, TransactionResponse>
+    ILogger<WithdrawHandler> logger,
+    ICurrentUser currentUser) : IRequestHandler<WithdrawCommand, TransactionResponse>
 {
     public async Task<TransactionResponse> Handle(
         WithdrawCommand cmd, CancellationToken cancellationToken)
     {
         var account = await accounts.GetByIdAsync(cmd.AccountId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", cmd.AccountId);
+
+        if (!currentUser.IsAdmin && account.CustomerId != currentUser.CustomerId)
+            throw new ForbiddenAccessException();
 
         var tx = account.Withdraw(cmd.Amount, cmd.Reference, clock.UtcNow);
         transactions.Add(tx);

@@ -20,7 +20,7 @@ public class TransactionServiceTests
         var transactions = new FakeTransactionRepository();
         var uow = new FakeUnitOfWork();
 
-        var handler = new DepositHandler(accounts, transactions, uow, clock, NullLogger<DepositHandler>.Instance);
+        var handler = new DepositHandler(accounts, transactions, uow, clock, NullLogger<DepositHandler>.Instance, new FakeCurrentUser());
         var result = await handler.Handle(
             new DepositCommand(account.Id, 150m, "Test deposit"),
             CancellationToken.None);
@@ -42,7 +42,7 @@ public class TransactionServiceTests
         var transactions = new FakeTransactionRepository();
         var uow = new FakeUnitOfWork();
 
-        var handler = new WithdrawHandler(accounts, transactions, uow, clock, NullLogger<WithdrawHandler>.Instance);
+        var handler = new WithdrawHandler(accounts, transactions, uow, clock, NullLogger<WithdrawHandler>.Instance, new FakeCurrentUser());
         await Assert.ThrowsAsync<DomainException>(() =>
             handler.Handle(
                 new WithdrawCommand(account.Id, 150m, "Too much"),
@@ -96,5 +96,12 @@ public class TransactionServiceTests
 
         public Task<IReadOnlyList<Transaction>> GetByAccountIdAsync(Guid accountId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Transaction>>(Items.Where(t => t.AccountId == accountId).ToList());
+    }
+
+    private sealed class FakeCurrentUser(bool isAdmin = true, Guid? customerId = null) : ICurrentUser
+    {
+        public Guid UserId { get; } = Guid.NewGuid();
+        public bool IsAdmin { get; } = isAdmin;
+        public Guid? CustomerId { get; } = customerId;
     }
 }
