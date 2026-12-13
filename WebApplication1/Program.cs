@@ -1,15 +1,13 @@
-using WebApplication1.Classes;
-using System.Text.Json.Serialization;
 using System.Reflection;
+using System.Text.Json.Serialization;
+using BankApi.Application;
+using BankApi.Infrastructure;
 using Microsoft.OpenApi;
-using WebApplication1.Services;
 using WebApplication1.Exceptions;
-using Microsoft.EntityFrameworkCore;
-using WebApplication1.Infrastructure.Persistence;
+using WebApplication1.MiddleWare;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Services to the container
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -29,41 +27,22 @@ builder.Services.AddSwaggerGen(options =>
         includeControllerXmlComments: true);
 });
 
-// 1\. Register ProblemDetails and ExceptionHandler services [12]
-builder.Services.AddProblemDetails(); // Registers IProblemDetailsService [12]
-builder.Services.AddExceptionHandler<BankExceptionHandler>(); // Registered as Singleton [12]
-builder.Services.AddScoped<IAccountService, AccountService>();
-builder.Services.AddScoped<ITransactionService, TransactionService>();
-builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());
 
-
-// Register ICustomerService as Singleton so the in-memory list persists while testing
-builder.Services.AddScoped<ICustomerService, CustomerService>();
-
-var connectionString = builder.Configuration.GetConnectionString("BankDb")
-    ?? throw new InvalidOperationException("Connection string 'BankDb' is missing.");
-
-builder.Services.AddDbContext<BankDbContext>(options =>
-{
-    options.UseNpgsql(connectionString);
-    if (builder.Environment.IsDevelopment())
-    {
-        options.EnableSensitiveDataLogging();
-    }
-});
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<BankExceptionHandler>();
 
 var app = builder.Build();
 
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-// 2\. Configure Pipeline Execution Order (CRITICAL) [4, 13]
-app.UseMiddleware<CorrelationIdMiddleware>(); // FIRST: Outer layer tracks timing &amp; headers [13]
-app.UseExceptionHandler(); // SECOND: Wraps inner pipeline to catch errors [12, 13]
 
 app.UseAuthorization();
 app.MapControllers();

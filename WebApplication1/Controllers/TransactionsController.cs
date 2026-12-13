@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using WebApplication1.Services;
+using BankApi.Application.Transactions;
 
-namespace WebApplication1.Classes;
+namespace WebApplication1.Controllers;
 
 /// <summary>Deposit, withdraw, transfer money and view transaction history.</summary>
 [ApiController]

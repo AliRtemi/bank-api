@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using WebApplication1.Services;
+using BankApi.Application.Accounts;
 
-namespace WebApplication1.Classes;
+namespace WebApplication1.Controllers;
 
 /// <summary>Open and inspect customer bank accounts.</summary>
 [ApiController]

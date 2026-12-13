@@ -35,6 +35,6 @@ public class Transaction
     public decimal BalanceAfter { get; private set; }
     public string? Reference { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
-    public Account Account { get; private set; }
+    public Account Account { get; private set; } = null!;
 
 }

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 
 
-namespace WebApplication1.Classes;
+namespace WebApplication1.MiddleWare;
 
 public sealed class CorrelationIdMiddleware(
     RequestDelegate next,
