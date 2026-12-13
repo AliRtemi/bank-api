@@ -26,3 +26,9 @@ public enum TransactionType
     TransferOut,
     TransferIn
 }
+
+public enum UserRole
+{
+    Customer,
+    Admin
+}

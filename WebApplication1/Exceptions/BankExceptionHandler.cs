@@ -21,12 +21,14 @@ public sealed class BankExceptionHandler(
         // Map domain exceptions to appropriate HTTP status codes &amp; titles [10]
         var (status, title) = exception switch
         {
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            ForbiddenAccessException => (StatusCodes.Status403Forbidden, "Forbidden"),
             NotFoundExceptions => (StatusCodes.Status404NotFound, "Not found"),
             ConcurrencyException => (StatusCodes.Status409Conflict, "Concurrency conflict"),
             DomainException => (StatusCodes.Status422UnprocessableEntity, "Business rule violated"),
             BusinessRuleException e => (e.StatusCode, "Business rule violated"),
             OperationCanceledException => (499, "Request canceled"),
-            _ => (StatusCodes.Status500InternalServerError, "Unexpected error")
+            _ => (StatusCodes.Status500InternalServerError, "Unexpected error"),
         };
 
         // Log unhandled server errors (500s) [10]

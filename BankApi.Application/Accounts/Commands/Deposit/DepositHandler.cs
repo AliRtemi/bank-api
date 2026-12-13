@@ -11,13 +11,17 @@ public sealed class DepositHandler(
     ITransactionRepository transactions,
     IUnitOfWork unitOfWork,
     IClock clock,
-    ILogger<DepositHandler> logger) : IRequestHandler<DepositCommand, TransactionResponse>
+    ILogger<DepositHandler> logger,
+    ICurrentUser currentUser) : IRequestHandler<DepositCommand, TransactionResponse>
 {
     public async Task<TransactionResponse> Handle(
         DepositCommand cmd, CancellationToken cancellationToken)
     {
         var account = await accounts.GetByIdAsync(cmd.AccountId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", cmd.AccountId);
+
+        if (!currentUser.IsAdmin && account.CustomerId != currentUser.CustomerId)
+            throw new ForbiddenAccessException();
 
         var tx = account.Deposit(cmd.Amount, cmd.Reference, clock.UtcNow);
         transactions.Add(tx);
