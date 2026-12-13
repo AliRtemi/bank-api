@@ -2,6 +2,7 @@
 using BankApi.Application.Accounts.Commands.OpenAccount;
 using BankApi.Application.Accounts.Queries.GetAccountById;
 using BankApi.Application.Accounts.Queries.GetCustomerAccounts;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
@@ -10,7 +11,7 @@ namespace WebApplication1.Controllers;
 [ApiController]
 [Produces("application/json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class AccountsController : ControllerBase
+public sealed class AccountsController(ISender sender) : ControllerBase
 {
     /// <summary>Opens a new account for an existing customer.</summary>
     /// <param name="customerId">Id of the customer who will own the account.</param>
@@ -31,7 +32,7 @@ public sealed class AccountsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var command = new OpenAccountCommand(customerId, request.Type!.Value, request.OpeningDeposit);
-        var response = await handler.HandleAsync(command, cancellationToken);
+        var response = await sender.Send(command, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
@@ -48,7 +49,7 @@ public sealed class AccountsController : ControllerBase
         Guid customerId,
         [FromServices] GetCustomerAccountsHandler handler,
         CancellationToken cancellationToken) =>
-        Ok(await handler.HandleAsync(new GetCustomerAccountsQuery(customerId), cancellationToken));
+        Ok(await sender.Send(new GetCustomerAccountsQuery(customerId), cancellationToken));
 
     /// <summary>Gets a single account by id.</summary>
     /// <param name="id">Account id.</param>
@@ -63,5 +64,5 @@ public sealed class AccountsController : ControllerBase
         Guid id,
         [FromServices] GetAccountByIdHandler handler,
         CancellationToken cancellationToken) =>
-        await handler.HandleAsync(new GetAccountByIdQuery(id), cancellationToken);
+        await sender.Send(new GetAccountByIdQuery(id), cancellationToken);
 }

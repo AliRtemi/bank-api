@@ -1,7 +1,10 @@
-﻿using BankApi.Application.Common.Absteraction;
+﻿using BankApi.Application.Accounts.Commands.Deposit;
+using BankApi.Application.Common.Absteraction;
 using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Exceptions;
+using BankApi.Application.Transactions;
 using BankApi.Domain.Entities;
+using MediatR;
 
 namespace BankApi.Application.Accounts.Commands.OpenAccount;
 
@@ -11,9 +14,9 @@ public sealed class OpenAccountHandler(
     ITransactionRepository transactions,
     IUnitOfWork unitOfWork,
     IClock clock,
-    IAccountNumberGenerator accountNumberGenerator)
+    IAccountNumberGenerator accountNumberGenerator) : IRequestHandler<OpenAccountCommand, AccountResponse>
 {
-    public async Task<AccountResponse> HandleAsync(
+    public async Task<AccountResponse> Handle(
         OpenAccountCommand cmd, CancellationToken cancellationToken)
     {
         if (!await customers.ExistsAsync(cmd.CustomerId, cancellationToken))

@@ -21,7 +21,7 @@ public class TransactionServiceTests
         var uow = new FakeUnitOfWork();
 
         var handler = new DepositHandler(accounts, transactions, uow, clock, NullLogger<DepositHandler>.Instance);
-        var result = await handler.HandleAsync(
+        var result = await handler.Handle(
             new DepositCommand(account.Id, 150m, "Test deposit"),
             CancellationToken.None);
 
@@ -44,7 +44,7 @@ public class TransactionServiceTests
 
         var handler = new WithdrawHandler(accounts, transactions, uow, clock, NullLogger<WithdrawHandler>.Instance);
         await Assert.ThrowsAsync<DomainException>(() =>
-            handler.HandleAsync(
+            handler.Handle(
                 new WithdrawCommand(account.Id, 150m, "Too much"),
                 CancellationToken.None));
 

@@ -1,7 +1,10 @@
-﻿using BankApi.Application.Common.Abstractions;
+﻿using BankApi.Application.Accounts.Commands.Deposit;
+using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Exceptions;
 using BankApi.Application.Transactions;
+using MediatR;
 using Microsoft.Extensions.Logging;
+using BankApi.Application.Transfers.Notifications;
 
 namespace BankApi.Application.Transfers.Commands.Transfer;
 
@@ -10,9 +13,10 @@ public sealed class TransferHandler(
     ITransactionRepository transactions,
     IUnitOfWork unitOfWork,
     IClock clock,
-    ILogger<TransferHandler> logger)
+    ILogger<TransferHandler> logger,
+    IPublisher publisher) : IRequestHandler<TransferCommand, IReadOnlyList<TransactionResponse>>
 {
-    public async Task<IReadOnlyList<TransactionResponse>> HandleAsync(
+    public async Task<IReadOnlyList<TransactionResponse>> Handle(
         TransferCommand cmd, CancellationToken cancellationToken)
     {
         if (cmd.FromAccountId == cmd.ToAccountId)
@@ -38,6 +42,10 @@ public sealed class TransferHandler(
         transactions.Add(inTx);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await publisher.Publish(
+            new TransferCompleted(from.Id, to.Id, cmd.Amount, reference, now),
+            cancellationToken);
 
         logger.LogInformation(
             "Transferred {Amount} from {FromAccountId} to {ToAccountId} with reference {Reference}",

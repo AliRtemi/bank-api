@@ -1,8 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
+using BankApi.Application.Accounts.Queries.GetAccountStatement;
 using BankApi.Application.Customers;
 using BankApi.Application.Reports;
-using BankApi.Application.Accounts.Queries.GetAccountStatement;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
 
@@ -10,7 +11,7 @@ namespace WebApplication1.Controllers;
 [ApiController]
 [Produces("application/json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class ReportsController(IReportService reports) : ControllerBase
+public sealed class ReportsController(IReportService reports, ISender sender) : ControllerBase
 {
     /// <summary>Returns a paged account statement with opening balance, newest first.</summary>
     /// <param name="id">Account id.</param>
@@ -29,7 +30,7 @@ public sealed class ReportsController(IReportService reports) : ControllerBase
     [FromQuery] StatementQuery query,
     [FromServices] GetAccountStatementHandler handler,
     CancellationToken cancellationToken) =>
-    await handler.HandleAsync(new GetAccountStatementQuery(id, query), cancellationToken);
+    await sender.Send(new GetAccountStatementQuery(id, query), cancellationToken);
 
     /// <summary>Returns monthly totals (in, out, count) for an account in a given year.</summary>
     /// <param name="id">Account id.</param>
