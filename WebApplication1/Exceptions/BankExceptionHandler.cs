@@ -22,6 +22,7 @@ public sealed class BankExceptionHandler(
         var (status, title) = exception switch
         {
             NotFoundExceptions => (StatusCodes.Status404NotFound, "Not found"),
+            ConcurrencyException => (StatusCodes.Status409Conflict, "Concurrency conflict"),
             DomainException => (StatusCodes.Status422UnprocessableEntity, "Business rule violated"),
             BusinessRuleException e => (e.StatusCode, "Business rule violated"),
             OperationCanceledException => (499, "Request canceled"),

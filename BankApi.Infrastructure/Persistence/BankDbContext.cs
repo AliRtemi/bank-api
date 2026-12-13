@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BankApi.Infrastructure.Persistence;
 
 public class BankDbContext(DbContextOptions<BankDbContext> options)
-    : DbContext(options), IBankDbContext
+    : DbContext(options)
 {
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Account> Accounts => Set<Account>();

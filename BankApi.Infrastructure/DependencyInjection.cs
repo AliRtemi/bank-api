@@ -5,6 +5,7 @@ using BankApi.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using BankApi.Infrastructure.Persistence.Repositories;
 
 namespace BankApi.Infrastructure;
 
@@ -27,11 +28,13 @@ public static class DependencyInjection
             }
         });
 
-        services.AddScoped<IBankDbContext>(sp =>
-            sp.GetRequiredService<BankDbContext>());
-
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IAccountNumberGenerator, AccountNumberGenerator>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
+        services.AddScoped<IReportQueries, ReportQueries>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
