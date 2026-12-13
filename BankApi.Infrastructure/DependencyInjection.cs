@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using BankApi.Infrastructure.Persistence.Repositories;
+using BankApi.Application.Accounts.Queries;
+using BankApi.Infrastructure.Persistence.Queries;
 
 namespace BankApi.Infrastructure;
 
@@ -35,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IReportQueries, ReportQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IAccountQueries, AccountQueries>();
 
         return services;
     }

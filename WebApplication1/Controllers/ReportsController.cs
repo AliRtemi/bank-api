@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using BankApi.Application.Customers;
 using BankApi.Application.Reports;
+using BankApi.Application.Accounts.Queries.GetAccountStatement;
 
 namespace WebApplication1.Controllers;
 
@@ -15,6 +16,7 @@ public sealed class ReportsController(IReportService reports) : ControllerBase
     /// <param name="id">Account id.</param>
     /// <param name="query">Optional date range and paging parameters.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="handler">Get account statement handler.</param>
     /// <response code="200">The account statement.</response>
     /// <response code="400">Invalid paging parameters.</response>
     /// <response code="404">Account not found.</response>
@@ -23,10 +25,11 @@ public sealed class ReportsController(IReportService reports) : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AccountStatementResponse>> GetStatement(
-        Guid id,
-        [FromQuery] StatementQuery query,
-        CancellationToken cancellationToken) =>
-        await reports.GetStatementAsync(id, query, cancellationToken);
+    Guid id,
+    [FromQuery] StatementQuery query,
+    [FromServices] GetAccountStatementHandler handler,
+    CancellationToken cancellationToken) =>
+    await handler.HandleAsync(new GetAccountStatementQuery(id, query), cancellationToken);
 
     /// <summary>Returns monthly totals (in, out, count) for an account in a given year.</summary>
     /// <param name="id">Account id.</param>
