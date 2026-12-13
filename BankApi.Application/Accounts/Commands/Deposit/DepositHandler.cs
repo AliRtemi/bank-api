@@ -1,6 +1,7 @@
 ﻿using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Exceptions;
 using BankApi.Application.Transactions;
+using MediatR;
 using Microsoft.Extensions.Logging;
 
 namespace BankApi.Application.Accounts.Commands.Deposit;
@@ -10,9 +11,9 @@ public sealed class DepositHandler(
     ITransactionRepository transactions,
     IUnitOfWork unitOfWork,
     IClock clock,
-    ILogger<DepositHandler> logger)
+    ILogger<DepositHandler> logger) : IRequestHandler<DepositCommand, TransactionResponse>
 {
-    public async Task<TransactionResponse> HandleAsync(
+    public async Task<TransactionResponse> Handle(
         DepositCommand cmd, CancellationToken cancellationToken)
     {
         var account = await accounts.GetByIdAsync(cmd.AccountId, cancellationToken)

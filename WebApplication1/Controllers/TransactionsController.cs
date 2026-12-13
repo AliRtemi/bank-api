@@ -3,6 +3,7 @@ using BankApi.Application.Accounts.Commands.Withdraw;
 using BankApi.Application.Accounts.Queries.GetAccountTransactions;
 using BankApi.Application.Transactions;
 using BankApi.Application.Transfers.Commands.Transfer;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
@@ -11,7 +12,7 @@ namespace WebApplication1.Controllers;
 [ApiController]
 [Produces("application/json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class TransactionsController : ControllerBase
+public sealed class TransactionsController(ISender sender) : ControllerBase
 {
     /// <summary>Deposits money into an active or frozen account.</summary>
     /// <param name="id">Account id.</param>
@@ -34,7 +35,7 @@ public sealed class TransactionsController : ControllerBase
         AmountRequest request,
         [FromServices] DepositHandler handler,
         CancellationToken cancellationToken) =>
-        await handler.HandleAsync(new DepositCommand(id, request.Amount, request.Reference), cancellationToken);
+        await sender.Send(new DepositCommand(id, request.Amount, request.Reference), cancellationToken);
 
     /// <summary>Withdraws money from an active account.</summary>
     /// <param name="id">Account id.</param>
@@ -57,7 +58,7 @@ public sealed class TransactionsController : ControllerBase
         AmountRequest request,
         [FromServices] WithdrawHandler handler,
         CancellationToken cancellationToken) =>
-        await handler.HandleAsync(new WithdrawCommand(id, request.Amount, request.Reference), cancellationToken);
+        await sender.Send(new WithdrawCommand(id, request.Amount, request.Reference), cancellationToken);
 
     /// <summary>Transfers money between two accounts.</summary>
     /// <param name="request">Source account, destination account, amount and reference.</param>
@@ -78,7 +79,7 @@ public sealed class TransactionsController : ControllerBase
         TransferRequest request,
         [FromServices] TransferHandler handler,
         CancellationToken cancellationToken) =>
-        Ok(await handler.HandleAsync(
+        Ok(await sender.Send(
             new TransferCommand(request.FromAccountId!.Value, request.ToAccountId!.Value, request.Amount, request.Reference),
             cancellationToken));
 
@@ -95,5 +96,5 @@ public sealed class TransactionsController : ControllerBase
         Guid id,
         [FromServices] GetAccountTransactionsHandler handler,
         CancellationToken cancellationToken) =>
-        Ok(await handler.HandleAsync(new GetAccountTransactionsQuery(id), cancellationToken));
+        Ok(await sender.Send(new GetAccountTransactionsQuery(id), cancellationToken));
 }

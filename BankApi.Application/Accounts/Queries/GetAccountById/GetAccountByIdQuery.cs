@@ -1,3 +1,5 @@
-﻿namespace BankApi.Application.Accounts.Queries.GetAccountById;
+﻿using MediatR;
 
-public sealed record GetAccountByIdQuery(Guid AccountId);
+namespace BankApi.Application.Accounts.Queries.GetAccountById;
+
+public sealed record GetAccountByIdQuery(Guid AccountId) : IRequest<AccountResponse>;

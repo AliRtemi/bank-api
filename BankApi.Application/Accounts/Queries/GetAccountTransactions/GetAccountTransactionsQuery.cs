@@ -1,3 +1,6 @@
-﻿namespace BankApi.Application.Accounts.Queries.GetAccountTransactions;
+﻿using BankApi.Application.Transactions;
+using MediatR;
 
-public sealed record GetAccountTransactionsQuery(Guid AccountId);
+namespace BankApi.Application.Accounts.Queries.GetAccountTransactions;
+
+public sealed record GetAccountTransactionsQuery(Guid AccountId) : IRequest<IReadOnlyList<TransactionResponse>>;
