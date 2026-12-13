@@ -8,4 +8,7 @@
     {
         public int StatusCode { get; } = statusCode;
     }
+
+    public sealed class ConcurrencyException(string message, Exception? inner = null)
+    : Exception(message, inner);
 }

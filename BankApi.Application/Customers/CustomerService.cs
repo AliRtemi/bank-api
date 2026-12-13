@@ -2,51 +2,31 @@
 using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Exceptions;
 using BankApi.Domain.Entities;
-using BankApi.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace BankApi.Application.Customers;
 
-public class CustomerService(IBankDbContext db, IClock clock) : ICustomerService
+public class CustomerService(ICustomerRepository customers, IUnitOfWork unitOfWork, IClock clock) : ICustomerService
 {
     public async Task<PagedResponse<CustomerResponse>> GetPageAsync(
         CustomerQuery query, CancellationToken cancellationToken)
     {
-        IQueryable<Customer> q = db.Customers.AsNoTracking();
+        var (items, totalCount) = await customers.GetPageAsync(query, cancellationToken);
 
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var term = query.Search.Trim().ToLower();
-            q = q.Where(c =>
-                c.FullName.ToLower().Contains(term) ||
-                c.Email.ToLower().Contains(term));
-        }
+        var mapped = items.Select(c => c.ToResponse()).ToList();
 
-        var totalCount = await q.CountAsync(cancellationToken);
-
-        var items = await q
-            .OrderBy(c => c.FullName)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .Select(c => c.ToResponse())
-            .ToListAsync(cancellationToken);
-
-        return new PagedResponse<CustomerResponse>(items, query.Page, query.PageSize, totalCount);
+        return new PagedResponse<CustomerResponse>(mapped, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<CustomerResponse> GetByIdAsync(
-        Guid id, CancellationToken cancellationToken)
+    public async Task<CustomerResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
-        var customer = await db.Customers
-            .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+        var customer = await customers.GetByIdAsync(id, cancellationToken)
             ?? throw new NotFoundExceptions("Customer", id);
 
         return customer.ToResponse();
     }
 
     public async Task<CustomerResponse> CreateAsync(
-    CreateCustomerRequest request, CancellationToken cancellationToken)
+        CreateCustomerRequest request, CancellationToken cancellationToken)
     {
         var customer = new Customer
         {
@@ -58,8 +38,8 @@ public class CustomerService(IBankDbContext db, IClock clock) : ICustomerService
             CreatedAt = clock.UtcNow
         };
 
-        db.Customers.Add(customer);
-        await db.SaveChangesAsync(cancellationToken);
+        customers.Add(customer);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return customer.ToResponse();
     }
@@ -67,46 +47,36 @@ public class CustomerService(IBankDbContext db, IClock clock) : ICustomerService
     public async Task UpdateAsync(
         Guid id, UpdateCustomerRequest request, CancellationToken cancellationToken)
     {
-        var customer = await db.Customers
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+        var customer = await customers.GetByIdAsync(id, cancellationToken)
             ?? throw new NotFoundExceptions("Customer", id);
 
         customer.FullName = request.FullName;
         customer.Email = request.Email;
         customer.PhoneNumber = request.PhoneNumber;
 
-        await db.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(
-        Guid id, CancellationToken cancellationToken)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
-        var customer = await db.Customers
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+        var customer = await customers.GetByIdAsync(id, cancellationToken)
             ?? throw new NotFoundExceptions("Customer", id);
 
-        if(await db.Accounts.AnyAsync(a => a.CustomerId == id, cancellationToken))
+        if (await customers.HasAccountsAsync(id, cancellationToken))
         {
             throw new BusinessRuleException(
-                "Cannot delete a customer who still has account.",
+                "Cannot delete a customer who still has accounts.",
                 409);
         }
 
-        db.Customers.Remove(customer);
-        await db.SaveChangesAsync(cancellationToken);
+        customers.Remove(customer);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<CustomerResponse>> SearchByEmailDomainAsync(
         string emailDomain, CancellationToken cancellationToken)
     {
-        var pattern = "%@" + emailDomain.Trim();
-
-        return await db.Customers
-            .FromSql($"""SELECT * FROM "Customers" WHERE "Email" ILIKE {pattern}""")
-            .AsNoTracking()
-            .OrderBy(c => c.FullName)
-            .Select(c => new CustomerResponse(
-                c.Id, c.FullName, c.Email, c.PhoneNumber, c.CreatedAt))
-            .ToListAsync(cancellationToken);
+        var list = await customers.SearchByEmailDomainAsync(emailDomain, cancellationToken);
+        return list.Select(c => c.ToResponse()).ToList();
     }
 }

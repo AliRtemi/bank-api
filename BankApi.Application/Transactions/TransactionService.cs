@@ -1,40 +1,26 @@
-﻿using BankApi.Application.Common.Absteraction;
-using BankApi.Application.Common.Abstractions;
+﻿using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Exceptions;
-using BankApi.Domain.Entities;
-using BankApi.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-
 
 namespace BankApi.Application.Transactions;
 
 public class TransactionService(
-    IBankDbContext db,
+    IAccountRepository accounts,
+    ITransactionRepository transactions,
+    IUnitOfWork unitOfWork,
     IClock clock,
     ILogger<TransactionService> logger) : ITransactionService
 {
     public async Task<TransactionResponse> DepositAsync(
         Guid accountId, AmountRequest request, CancellationToken cancellationToken)
     {
-        var account = await db.Accounts
-            .FirstOrDefaultAsync(a => a.Id == accountId, cancellationToken)
+        var account = await accounts.GetByIdAsync(accountId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", accountId);
 
         var tx = account.Deposit(request.Amount, request.Reference, clock.UtcNow);
-        db.Transactions.Add(tx);
+        transactions.Add(tx);
 
-        try
-        {
-        await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            logger.LogWarning(ex, "Concurrency conflict on account {AccountId}", accountId);
-            throw new BusinessRuleException(
-                "The account was changed by another request. Please try again.",
-                409);
-        }
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Deposited {Amount} to account {AccountId}", request.Amount, accountId);
         return tx.ToResponse();
@@ -43,24 +29,13 @@ public class TransactionService(
     public async Task<TransactionResponse> WithdrawAsync(
         Guid accountId, AmountRequest request, CancellationToken cancellationToken)
     {
-        var account = await db.Accounts
-            .FirstOrDefaultAsync(a => a.Id == accountId, cancellationToken)
+        var account = await accounts.GetByIdAsync(accountId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", accountId);
 
         var tx = account.Withdraw(request.Amount, request.Reference, clock.UtcNow);
-        db.Transactions.Add(tx);
+        transactions.Add(tx);
 
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            logger.LogWarning(ex, "Concurrency conflict on account {AccountId}", accountId);
-            throw new BusinessRuleException(
-                "The account was changed by another request. Please try again.",
-                409);
-        }
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Withdrew {Amount} from account {AccountId}", request.Amount, accountId);
         return tx.ToResponse();
@@ -77,14 +52,10 @@ public class TransactionService(
             throw new BusinessRuleException("Cannot transfer to the same account.");
         }
 
-        await using var dbTx = await db.Database.BeginTransactionAsync(cancellationToken);
-
-        var from = await db.Accounts
-            .FirstOrDefaultAsync(a => a.Id == fromId, cancellationToken)
+        var from = await accounts.GetByIdAsync(fromId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", fromId);
 
-        var to = await db.Accounts
-            .FirstOrDefaultAsync(a => a.Id == toId, cancellationToken)
+        var to = await accounts.GetByIdAsync(toId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", toId);
 
         var now = clock.UtcNow;
@@ -94,20 +65,11 @@ public class TransactionService(
 
         var outTx = from.TransferOut(request.Amount, reference, now);
         var inTx = to.TransferIn(request.Amount, reference, now);
-        db.Transactions.AddRange(outTx, inTx);
 
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            await dbTx.CommitAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            logger.LogWarning(ex, "Concurrency conflict on transfer {Reference}", reference);
-            throw new BusinessRuleException(
-                "The account was changed by another request. Please try again.",
-                409);
-        }
+        transactions.Add(outTx);
+        transactions.Add(inTx);
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
             "Transferred {Amount} from {FromAccountId} to {ToAccountId} with reference {Reference}",
@@ -119,16 +81,12 @@ public class TransactionService(
     public async Task<IReadOnlyList<TransactionResponse>> GetByAccountAsync(
         Guid accountId, CancellationToken cancellationToken)
     {
-        if (!await db.Accounts.AnyAsync(a => a.Id == accountId, cancellationToken))
+        if (!await accounts.ExistsAsync(accountId, cancellationToken))
         {
             throw new NotFoundExceptions("Account", accountId);
         }
 
-        return await db.Transactions
-            .Where(t => t.AccountId == accountId)
-            .OrderByDescending(t => t.CreatedAt)
-            .Select(t => new TransactionResponse(
-                t.Id, t.AccountId, t.Type, t.Amount, t.BalanceAfter, t.Reference, t.CreatedAt))
-            .ToListAsync(cancellationToken);
+        var list = await transactions.GetByAccountIdAsync(accountId, cancellationToken);
+        return list.Select(t => t.ToResponse()).ToList();
     }
 }
