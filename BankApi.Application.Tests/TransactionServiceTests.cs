@@ -4,6 +4,8 @@ using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 using BankApi.Domain.Exceptions;
 using Microsoft.Extensions.Logging.Abstractions;
+using BankApi.Application.Accounts.Commands.Deposit;
+using BankApi.Application.Accounts.Commands.Withdraw;
 
 namespace BankApi.Application.Tests;
 
@@ -18,12 +20,9 @@ public class TransactionServiceTests
         var transactions = new FakeTransactionRepository();
         var uow = new FakeUnitOfWork();
 
-        var service = new TransactionService(
-            accounts, transactions, uow, clock, NullLogger<TransactionService>.Instance);
-
-        var result = await service.DepositAsync(
-            account.Id,
-            new AmountRequest { Amount = 150m, Reference = "Test deposit" },
+        var handler = new DepositHandler(accounts, transactions, uow, clock, NullLogger<DepositHandler>.Instance);
+        var result = await handler.HandleAsync(
+            new DepositCommand(account.Id, 150m, "Test deposit"),
             CancellationToken.None);
 
         Assert.Equal(150m, account.Balance);
@@ -43,13 +42,10 @@ public class TransactionServiceTests
         var transactions = new FakeTransactionRepository();
         var uow = new FakeUnitOfWork();
 
-        var service = new TransactionService(
-            accounts, transactions, uow, clock, NullLogger<TransactionService>.Instance);
-
+        var handler = new WithdrawHandler(accounts, transactions, uow, clock, NullLogger<WithdrawHandler>.Instance);
         await Assert.ThrowsAsync<DomainException>(() =>
-            service.WithdrawAsync(
-                account.Id,
-                new AmountRequest { Amount = 150m, Reference = "Too much" },
+            handler.HandleAsync(
+                new WithdrawCommand(account.Id, 150m, "Too much"),
                 CancellationToken.None));
 
         Assert.Equal(100m, account.Balance);
