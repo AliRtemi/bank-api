@@ -81,8 +81,13 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<BankExceptionHandler>();
+
+builder.Services.Configure<BankOptions>(
+    builder.Configuration.GetSection(BankOptions.SectionName));
 
 var app = builder.Build();
 
