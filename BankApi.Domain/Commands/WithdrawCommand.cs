@@ -1,6 +1,6 @@
-﻿using BankApi.Application.Transactions;
+﻿using BankApi.Domain.Dtos;
 using MediatR;
 
-namespace BankApi.Application.Accounts.Commands.Withdraw;
+namespace BankApi.Domain.Commands;
 
 public sealed record WithdrawCommand(Guid AccountId, decimal Amount, string? Reference) : IRequest<TransactionResponse>;

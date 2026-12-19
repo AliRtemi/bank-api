@@ -2,8 +2,7 @@
 
 namespace BankApi.Application.Common.Abstractions;
 
-public interface ITransactionRepository
+public interface ITransactionRepository : IBaseRepository<Transaction>
 {
-    void Add(Transaction transaction);
     Task<IReadOnlyList<Transaction>> GetByAccountIdAsync(Guid accountId, CancellationToken cancellationToken);
 }

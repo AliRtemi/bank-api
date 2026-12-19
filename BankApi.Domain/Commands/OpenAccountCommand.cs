@@ -1,7 +1,8 @@
 ﻿using BankApi.Domain.Enums;
 using MediatR;
+using BankApi.Domain.Dtos;
 
-namespace BankApi.Application.Accounts.Commands.OpenAccount;
+namespace BankApi.Domain.Commands;
 
 public sealed record OpenAccountCommand(
     Guid CustomerId,

@@ -1,8 +1,4 @@
-﻿using BankApi.Application.Accounts;
-using BankApi.Application.Accounts.Queries;
-using BankApi.Application.Customers;
-using BankApi.Application.Reports;
-using BankApi.Application.Transactions;
+﻿using BankApi.Application.Accounts.Queries;
 using BankApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 

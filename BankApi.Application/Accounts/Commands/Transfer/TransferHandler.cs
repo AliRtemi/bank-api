@@ -1,16 +1,12 @@
-﻿using BankApi.Application.Accounts.Commands.Deposit;
-using BankApi.Application.Common.Abstractions;
+﻿using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Exceptions;
-using BankApi.Application.Transactions;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using BankApi.Application.Transfers.Notifications;
 
 namespace BankApi.Application.Transfers.Commands.Transfer;
 
 public sealed class TransferHandler(
     IAccountRepository accounts,
-    ITransactionRepository transactions,
     IUnitOfWork unitOfWork,
     IClock clock,
     ILogger<TransferHandler> logger,
@@ -42,8 +38,8 @@ public sealed class TransferHandler(
         var outTx = from.TransferOut(cmd.Amount, reference, now);
         var inTx = to.TransferIn(cmd.Amount, reference, now);
 
-        transactions.Add(outTx);
-        transactions.Add(inTx);
+        unitOfWork.Transactions.Add(outTx);
+        unitOfWork.Transactions.Add(inTx);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 

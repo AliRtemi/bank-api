@@ -5,15 +5,15 @@ using MediatR;
 namespace BankApi.Application.Auth.Commands.Login;
 
 public sealed class LoginHandler(
-    IUserRepository users,
+    IUnitOfWork unitOfWork,
     IPasswordService passwords,
-    ITokenService tokens) : IRequestHandler<LoginCommand, AccessToken>
+    ITokenService tokens) : IRequestHandler<LoginCommand, AccessTokenDto>
 {
-    public async Task<AccessToken> Handle(
+    public async Task<AccessTokenDto> Handle(
         LoginCommand cmd, CancellationToken cancellationToken)
     {
         var normalizedEmail = cmd.Email.Trim().ToLowerInvariant();
-        var user = await users.GetByEmailAsync(normalizedEmail, cancellationToken);
+        var user = await unitOfWork.Users.GetByEmailAsync(normalizedEmail, cancellationToken);
 
         if (user is null || !passwords.Verify(user, cmd.Password))
         {

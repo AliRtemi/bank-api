@@ -2,11 +2,8 @@
 
 namespace BankApi.Application.Common.Abstractions;
 
-public interface IAccountRepository
+public interface IAccountRepository : IBaseRepository<Account>
 {
-    Task<Account?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
-    Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken);
     Task<IReadOnlyList<Account>> GetByCustomerIdAsync(Guid customerId, CancellationToken cancellationToken);
     Task<bool> AccountNumberExistsAsync(string accountNumber, CancellationToken cancellationToken);
-    void Add(Account account);
 }

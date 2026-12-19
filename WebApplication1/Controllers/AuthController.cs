@@ -2,6 +2,9 @@
 using BankApi.Application.Auth.Commands.Login;
 using BankApi.Application.Auth.Commands.Register;
 using BankApi.Application.Common.Abstractions;
+using BankApi.Domain.Commands;
+using BankApi.Domain.Dtos;
+using BankApi.Domain.Dtos.Auth;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -42,9 +45,9 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// <response code="200">Login succeeded.</response>
     /// <response code="401">Invalid email or password.</response>
     [HttpPost("login")]
-    [ProducesResponseType<AccessToken>(StatusCodes.Status200OK)]
+    [ProducesResponseType<AccessTokenDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<AccessToken>> Login(
+    public async Task<ActionResult<AccessTokenDto>> Login(
         LoginRequest request, CancellationToken cancellationToken) =>
         Ok(await sender.Send(new LoginCommand(request.Email, request.Password), cancellationToken));
 }

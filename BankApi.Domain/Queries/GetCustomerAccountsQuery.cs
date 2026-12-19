@@ -1,5 +1,6 @@
 ﻿using MediatR;
+using BankApi.Domain.Dtos;
 
-namespace BankApi.Application.Accounts.Queries.GetCustomerAccounts;
+namespace BankApi.Domain.Queries;
 
 public sealed record GetCustomerAccountsQuery(Guid CustomerId) : IRequest<IReadOnlyList<AccountResponse>>;

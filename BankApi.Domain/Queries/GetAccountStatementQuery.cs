@@ -1,6 +1,6 @@
-﻿using BankApi.Application.Reports;
+﻿using BankApi.Domain.Dtos;
 using MediatR;
 
-namespace BankApi.Application.Accounts.Queries.GetAccountStatement;
+namespace BankApi.Domain.Queries;
 
 public sealed record GetAccountStatementQuery(Guid AccountId, StatementQuery Filter) : IRequest<AccountStatementResponse>;

@@ -1,9 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
-using BankApi.Application.Customers;
 
-namespace BankApi.Application.Reports;
+namespace BankApi.Domain.Dtos;
 
 public sealed class StatementQuery
 {

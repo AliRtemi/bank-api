@@ -8,8 +8,6 @@ using MediatR;
 namespace BankApi.Application.Auth.Commands.Register;
 
 public sealed class RegisterHandler(
-    IUserRepository users,
-    ICustomerRepository customers,
     IPasswordService passwords,
     IUnitOfWork unitOfWork,
     IClock clock) : IRequestHandler<RegisterCommand, RegisterResponse>
@@ -18,7 +16,7 @@ public sealed class RegisterHandler(
         RegisterCommand cmd, CancellationToken cancellationToken)
     {
         var normalizedEmail = cmd.Email.Trim().ToLowerInvariant();
-        if (await users.EmailExistsAsync(normalizedEmail, cancellationToken))
+        if (await unitOfWork.Users.EmailExistsAsync(normalizedEmail, cancellationToken))
         {
             throw new BusinessRuleException("A user with this email already exists.", 409);
         }
@@ -42,8 +40,8 @@ public sealed class RegisterHandler(
         };
         user.PasswordHash = passwords.Hash(user, cmd.Password);
 
-        customers.Add(customer);
-        users.Add(user);
+        unitOfWork.Customers.Add(customer);
+        unitOfWork.Users.Add(user);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return new RegisterResponse(user.Id, customer.Id, user.Email);

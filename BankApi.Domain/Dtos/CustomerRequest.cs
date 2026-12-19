@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace BankApi.Application.Customers;
+namespace BankApi.Domain.Dtos;
 
 public sealed record CreateCustomerRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,

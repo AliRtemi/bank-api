@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace BankApi.Domain.Entities;
 
-public class Customer
+public class Customer : IEntity
 {
     public Guid Id { get; set; }
     public string FullName { get; set; } = string.Empty;

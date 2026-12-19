@@ -15,7 +15,7 @@ internal sealed class JwtTokenService(
 {
     private readonly JwtOptions _options = options.Value;
 
-    public AccessToken CreateToken(User user)
+    public AccessTokenDto CreateToken(User user)
     {
         var claims = new List<Claim>
         {
@@ -40,6 +40,6 @@ internal sealed class JwtTokenService(
             expires: expires.UtcDateTime,
             signingCredentials: credentials);
 
-        return new AccessToken(new JwtSecurityTokenHandler().WriteToken(token), expires);
+        return new AccessTokenDto(new JwtSecurityTokenHandler().WriteToken(token), expires);
     }
 }

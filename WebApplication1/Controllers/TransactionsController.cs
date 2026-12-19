@@ -1,8 +1,8 @@
 ﻿using BankApi.Application.Accounts.Commands.Deposit;
 using BankApi.Application.Accounts.Commands.Withdraw;
 using BankApi.Application.Accounts.Queries.GetAccountTransactions;
-using BankApi.Application.Transactions;
 using BankApi.Application.Transfers.Commands.Transfer;
+using BankApi.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
