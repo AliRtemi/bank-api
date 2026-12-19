@@ -1,26 +1,22 @@
 ﻿using BankApi.Application.Common.Absteraction;
 using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Customers;
+using BankApi.Domain.Dtos;
 using BankApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace BankApi.Infrastructure.Persistence.Repositories;
 
-internal sealed class CustomerRepository(BankDbContext db) : ICustomerRepository
+internal sealed class CustomerRepository(BankDbContext Db) : BaseRepository<Customer>(Db), ICustomerRepository
 {
-    public Task<Customer?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Customers.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-
-    public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Customers.AnyAsync(c => c.Id == id, cancellationToken);
 
     public Task<bool> HasAccountsAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Accounts.AnyAsync(a => a.CustomerId == id, cancellationToken);
+        Db.Accounts.AnyAsync(a => a.CustomerId == id, cancellationToken);
 
     public async Task<(IReadOnlyList<Customer> Items, int TotalCount)> GetPageAsync(
         CustomerQuery query, CancellationToken cancellationToken)
     {
-        IQueryable<Customer> q = db.Customers.AsNoTracking();
+        IQueryable<Customer> q = Db.Customers.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
@@ -46,14 +42,10 @@ internal sealed class CustomerRepository(BankDbContext db) : ICustomerRepository
         string emailDomain, CancellationToken cancellationToken)
     {
         var pattern = "%@" + emailDomain.Trim();
-        return await db.Customers
+        return await Db.Customers
             .FromSql($"""SELECT * FROM "Customers" WHERE "Email" ILIKE {pattern}""")
             .AsNoTracking()
             .OrderBy(c => c.FullName)
             .ToListAsync(cancellationToken);
     }
-
-    public void Add(Customer customer) => db.Customers.Add(customer);
-
-    public void Remove(Customer customer) => db.Customers.Remove(customer);
 }

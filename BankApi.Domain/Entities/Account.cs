@@ -3,7 +3,7 @@ using BankApi.Domain.Exceptions;
 
 namespace BankApi.Domain.Entities;
 
-public class Account
+public class Account : IEntity
 {
     private Account() { } // used by EF Core
 

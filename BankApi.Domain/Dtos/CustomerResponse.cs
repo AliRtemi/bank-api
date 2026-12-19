@@ -2,8 +2,8 @@
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 
-namespace BankApi.Application.Customers;
-    public sealed record CustomerResponse
+namespace BankApi.Domain.Dtos;
+public sealed record CustomerResponse
     (Guid Id,
     string FullName,
     string Email,

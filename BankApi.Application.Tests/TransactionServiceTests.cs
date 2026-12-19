@@ -1,11 +1,12 @@
-﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Transactions;
+﻿using BankApi.Application.Accounts.Commands.Deposit;
+using BankApi.Application.Accounts.Commands.Withdraw;
+using BankApi.Application.Common.Absteraction;
+using BankApi.Application.Common.Abstractions;
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 using BankApi.Domain.Exceptions;
 using Microsoft.Extensions.Logging.Abstractions;
-using BankApi.Application.Accounts.Commands.Deposit;
-using BankApi.Application.Accounts.Commands.Withdraw;
+
 
 namespace BankApi.Application.Tests;
 
@@ -18,9 +19,9 @@ public class TransactionServiceTests
         var account = Account.Open(Guid.NewGuid(), "100000000001", AccountType.Checking, clock.UtcNow);
         var accounts = new FakeAccountRepository(account);
         var transactions = new FakeTransactionRepository();
-        var uow = new FakeUnitOfWork();
+        var uow = new FakeUnitOfWork(accounts, transactions);
 
-        var handler = new DepositHandler(accounts, transactions, uow, clock, NullLogger<DepositHandler>.Instance, new FakeCurrentUser());
+        var handler = new DepositHandler(uow, clock, new FakeCurrentUser(), NullLogger<DepositHandler>.Instance);
         var result = await handler.Handle(
             new DepositCommand(account.Id, 150m, "Test deposit"),
             CancellationToken.None);
@@ -40,9 +41,9 @@ public class TransactionServiceTests
 
         var accounts = new FakeAccountRepository(account);
         var transactions = new FakeTransactionRepository();
-        var uow = new FakeUnitOfWork();
+        var uow = new FakeUnitOfWork(accounts, transactions);
 
-        var handler = new WithdrawHandler(accounts, transactions, uow, clock, NullLogger<WithdrawHandler>.Instance, new FakeCurrentUser());
+        var handler = new WithdrawHandler(uow, clock, NullLogger<WithdrawHandler>.Instance, new FakeCurrentUser());
         await Assert.ThrowsAsync<DomainException>(() =>
             handler.Handle(
                 new WithdrawCommand(account.Id, 150m, "Too much"),
@@ -58,8 +59,15 @@ public class TransactionServiceTests
         public DateTimeOffset UtcNow { get; } = now;
     }
 
-    private sealed class FakeUnitOfWork : IUnitOfWork
+    private sealed class FakeUnitOfWork(
+    IAccountRepository accounts,
+    ITransactionRepository transactions) : IUnitOfWork
     {
+        public ICustomerRepository Customers => throw new NotImplementedException();
+        public IAccountRepository Accounts { get; } = accounts;
+        public ITransactionRepository Transactions { get; } = transactions;
+        public IUserRepository Users => throw new NotImplementedException();
+
         public int SaveCalls { get; private set; }
 
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -86,6 +94,8 @@ public class TransactionServiceTests
             Task.FromResult(_accounts.Any(a => a.AccountNumber == accountNumber));
 
         public void Add(Account account) => _accounts.Add(account);
+
+        public void Remove(Account entity) => _accounts.Remove(entity);
     }
 
     private sealed class FakeTransactionRepository : ITransactionRepository
@@ -96,6 +106,13 @@ public class TransactionServiceTests
 
         public Task<IReadOnlyList<Transaction>> GetByAccountIdAsync(Guid accountId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Transaction>>(Items.Where(t => t.AccountId == accountId).ToList());
+        public void Remove(Transaction entity) => Items.Remove(entity);
+
+        public Task<Transaction?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Items.FirstOrDefault(t => t.Id == id));
+
+        public Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Items.Any(t => t.Id == id));
     }
 
     private sealed class FakeCurrentUser(bool isAdmin = true, Guid? customerId = null) : ICurrentUser

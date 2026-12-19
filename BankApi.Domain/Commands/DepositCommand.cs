@@ -1,6 +1,6 @@
-﻿using BankApi.Application.Transactions;
-using MediatR;
+﻿using MediatR;
+using BankApi.Domain.Dtos;
 
-namespace BankApi.Application.Accounts.Commands.Deposit;
+namespace BankApi.Domain.Commands;
 
 public sealed record DepositCommand(Guid AccountId, decimal Amount, string? Reference) : IRequest<TransactionResponse>;

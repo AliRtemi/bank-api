@@ -95,11 +95,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
     var passwords = scope.ServiceProvider.GetRequiredService<IPasswordService>();
     var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-    if (!await users.EmailExistsAsync("admin@bank.local", CancellationToken.None))
+    if (!await uow.Users.EmailExistsAsync("admin@bank.local", CancellationToken.None))
     {
         var admin = new User
         {
@@ -108,7 +107,7 @@ if (app.Environment.IsDevelopment())
             Role = UserRole.Admin
         };
         admin.PasswordHash = passwords.Hash(admin, "Admin-Pass-2026!");
-        users.Add(admin);
+        uow.Users.Add(admin);
         await uow.SaveChangesAsync(CancellationToken.None);
     }
 }

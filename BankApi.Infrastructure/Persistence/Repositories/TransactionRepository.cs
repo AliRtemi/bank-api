@@ -4,13 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BankApi.Infrastructure.Persistence.Repositories;
 
-internal sealed class TransactionRepository(BankDbContext db) : ITransactionRepository
+internal sealed class TransactionRepository(BankDbContext Db) : BaseRepository<Transaction>(Db), ITransactionRepository
 {
-    public void Add(Transaction transaction) => db.Transactions.Add(transaction);
-
     public async Task<IReadOnlyList<Transaction>> GetByAccountIdAsync(
         Guid accountId, CancellationToken cancellationToken) =>
-        await db.Transactions
+        await Db.Transactions
             .AsNoTracking()
             .Where(t => t.AccountId == accountId)
             .OrderByDescending(t => t.CreatedAt)

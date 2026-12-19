@@ -1,7 +1,4 @@
-﻿using BankApi.Application.Reports;
-using BankApi.Application.Transactions;
-
-namespace BankApi.Application.Accounts.Queries;
+﻿namespace BankApi.Application.Accounts.Queries;
 
 public interface IAccountQueries
 {

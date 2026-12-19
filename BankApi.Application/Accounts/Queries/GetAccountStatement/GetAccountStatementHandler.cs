@@ -6,14 +6,14 @@ using MediatR;
 namespace BankApi.Application.Accounts.Queries.GetAccountStatement;
 
 public sealed class GetAccountStatementHandler(
-    IAccountRepository accounts,
     IAccountQueries queries,
-    ICurrentUser currentUser) : IRequestHandler<GetAccountStatementQuery, AccountStatementResponse>
+    ICurrentUser currentUser,
+    IUnitOfWork unitOfWork) : IRequestHandler<GetAccountStatementQuery, AccountStatementResponse>
 {
     public async Task<AccountStatementResponse> Handle(
         GetAccountStatementQuery query, CancellationToken cancellationToken)
     {
-        var account = await accounts.GetByIdAsync(query.AccountId, cancellationToken)
+        var account = await unitOfWork.Accounts.GetByIdAsync(query.AccountId, cancellationToken)
             ?? throw new NotFoundExceptions("Account", query.AccountId);
 
         if (!currentUser.IsAdmin && account.CustomerId != currentUser.CustomerId)

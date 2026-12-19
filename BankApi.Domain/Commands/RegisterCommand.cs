@@ -1,6 +1,7 @@
 ﻿using MediatR;
+using BankApi.Domain.Dtos;
 
-namespace BankApi.Application.Auth.Commands.Register;
+namespace BankApi.Domain.Commands;
 
 public sealed record RegisterCommand(
     string FullName,

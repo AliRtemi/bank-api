@@ -1,7 +1,7 @@
-﻿using BankApi.Application.Transactions;
+﻿using BankApi.Domain.Dtos;
 using MediatR;
 
-namespace BankApi.Application.Transfers.Commands.Transfer;
+namespace BankApi.Domain.Commands;
 
 public sealed record TransferCommand(
     Guid FromAccountId,

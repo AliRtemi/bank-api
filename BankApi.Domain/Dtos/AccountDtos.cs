@@ -2,7 +2,7 @@
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 
-namespace BankApi.Application.Accounts;
+namespace BankApi.Domain.Dtos;
 
 public sealed record OpenAccountRequest(
     [Required] AccountType? Type,

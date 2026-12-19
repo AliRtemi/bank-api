@@ -2,7 +2,7 @@
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 
-namespace BankApi.Application.Transactions;
+namespace BankApi.Domain.Dtos;
 
 /// <summary>Money to deposit to or withdraw from an account.</summary>
 public sealed record AmountRequest

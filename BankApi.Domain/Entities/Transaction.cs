@@ -7,7 +7,7 @@ using BankApi.Domain.Enums;
 
 namespace BankApi.Domain.Entities;
 
-public class Transaction
+public class Transaction : IEntity
 {
     private Transaction() { } // used by EF Core
 

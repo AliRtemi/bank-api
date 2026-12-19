@@ -1,14 +1,8 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using BankApi.Domain.Notifications;
 
 namespace BankApi.Application.Transfers.Notifications;
-
-public sealed record TransferCompleted(
-    Guid FromAccountId,
-    Guid ToAccountId,
-    decimal Amount,
-    string? Reference,
-    DateTimeOffset CompletedAt) : INotification;
 
 public sealed class WriteTransferAuditLog(ILogger<WriteTransferAuditLog> logger)
     : INotificationHandler<TransferCompleted>

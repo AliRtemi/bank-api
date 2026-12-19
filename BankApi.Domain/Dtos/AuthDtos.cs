@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace BankApi.Application.Auth;
+namespace BankApi.Domain.Dtos;
 
 public sealed record RegisterRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
