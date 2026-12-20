@@ -1,10 +1,9 @@
-﻿using BankApi.Application.Accounts;
-using BankApi.Application.Accounts.Commands.OpenAccount;
+﻿using BankApi.Application.Accounts.Commands.OpenAccount;
 using BankApi.Application.Accounts.Queries.GetAccountById;
 using BankApi.Application.Accounts.Queries.GetCustomerAccounts;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediatR;
 
 namespace WebApplication1.Controllers;
 
@@ -24,10 +23,10 @@ public sealed class AccountsController(ISender sender) : ControllerBase
     /// <response code="400">Invalid input.</response>
     /// <response code="404">The customer does not exist.</response>
     [HttpPost("api/customers/{customerId:guid}/accounts")]
-    [ProducesResponseType<AccountResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<AccountDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AccountResponse>> Open(
+    public async Task<ActionResult<AccountDto>> Open(
         Guid customerId,
         OpenAccountRequest request,
         [FromServices] OpenAccountHandler handler,
@@ -45,9 +44,9 @@ public sealed class AccountsController(ISender sender) : ControllerBase
     /// <response code="200">List of accounts (empty if none).</response>
     /// <response code="404">The customer does not exist.</response>
     [HttpGet("api/customers/{customerId:guid}/accounts")]
-    [ProducesResponseType<IReadOnlyList<AccountResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<AccountDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<AccountResponse>>> GetForCustomer(
+    public async Task<ActionResult<IReadOnlyList<AccountDto>>> GetForCustomer(
         Guid customerId,
         [FromServices] GetCustomerAccountsHandler handler,
         CancellationToken cancellationToken) =>
@@ -60,9 +59,9 @@ public sealed class AccountsController(ISender sender) : ControllerBase
     /// <response code="200">The account was found.</response>
     /// <response code="404">The account does not exist.</response>
     [HttpGet("api/accounts/{id:guid}")]
-    [ProducesResponseType<AccountResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<AccountDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<AccountResponse>> GetById(
+    public async Task<ActionResult<AccountDto>> GetById(
         Guid id,
         [FromServices] GetAccountByIdHandler handler,
         CancellationToken cancellationToken) =>

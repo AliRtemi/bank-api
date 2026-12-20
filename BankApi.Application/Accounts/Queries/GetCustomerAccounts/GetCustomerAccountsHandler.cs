@@ -6,11 +6,10 @@ using MediatR;
 namespace BankApi.Application.Accounts.Queries.GetCustomerAccounts;
 
 public sealed class GetCustomerAccountsHandler(
-    IAccountQueries queries,
     ICurrentUser currentUser,
-    IUnitOfWork unitOfWork) : IRequestHandler<GetCustomerAccountsQuery, IReadOnlyList<AccountResponse>>
+    IUnitOfWork unitOfWork) : IRequestHandler<GetCustomerAccountsQuery, IReadOnlyList<AccountDto>>
 {
-    public async Task<IReadOnlyList<AccountResponse>> Handle(
+    public async Task<IReadOnlyList<AccountDto>> Handle(
         GetCustomerAccountsQuery query, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAdmin && query.CustomerId != currentUser.CustomerId)
@@ -21,6 +20,6 @@ public sealed class GetCustomerAccountsHandler(
             throw new NotFoundExceptions("Customer", query.CustomerId);
         }
 
-        return await queries.GetByCustomerIdAsync(query.CustomerId, cancellationToken);
+        return await unitOfWork.Accounts.GetDtosByCustomerIdAsync(query.CustomerId, cancellationToken);
     }
 }

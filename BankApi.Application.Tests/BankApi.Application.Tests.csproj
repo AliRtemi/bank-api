@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BankApi.Application\BankApi.Application.csproj" />
+    <ProjectReference Include="..\WebApplication1\WebApplication1.csproj" />
   </ItemGroup>
 
 </Project>

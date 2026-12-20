@@ -7,4 +7,4 @@ public sealed record TransferCommand(
     Guid FromAccountId,
     Guid ToAccountId,
     decimal Amount,
-    string? Reference) : IRequest<IReadOnlyList<TransactionResponse>>;
+    string? Reference) : IRequest<IReadOnlyList<TransactionDto>>;

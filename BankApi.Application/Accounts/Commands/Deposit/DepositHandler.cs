@@ -10,9 +10,9 @@ public sealed class DepositHandler(
     IClock clock,
     ICurrentUser currentUser,
     ILogger<DepositHandler> logger)
-    : IRequestHandler<DepositCommand, TransactionResponse>
+    : IRequestHandler<DepositCommand, TransactionDto>
 {
-    public async Task<TransactionResponse> Handle(
+    public async Task<TransactionDto> Handle(
         DepositCommand cmd, CancellationToken cancellationToken)
     {
         var account = await unitOfWork.Accounts.GetByIdAsync(cmd.AccountId, cancellationToken)
@@ -27,6 +27,6 @@ public sealed class DepositHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Deposited {Amount} to account {AccountId}", cmd.Amount, cmd.AccountId);
-        return tx.ToResponse();
+        return tx.ToDto();
     }
 }

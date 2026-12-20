@@ -7,4 +7,4 @@ namespace BankApi.Domain.Commands;
 public sealed record OpenAccountCommand(
     Guid CustomerId,
     AccountType Type,
-    decimal OpeningDeposit) : IRequest<AccountResponse>;
+    decimal OpeningDeposit) : IRequest<AccountDto>;

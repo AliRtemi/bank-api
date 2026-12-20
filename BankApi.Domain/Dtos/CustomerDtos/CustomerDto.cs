@@ -3,7 +3,7 @@ using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 
 namespace BankApi.Domain.Dtos;
-public sealed record CustomerResponse
+public sealed record CustomerDto
     (Guid Id,
     string FullName,
     string Email,
@@ -13,7 +13,7 @@ public sealed record CustomerResponse
 
     public static class CustomerMappings
     {
-        public static CustomerResponse ToResponse(this Customer customer) =>
+        public static CustomerDto ToDto(this Customer customer) =>
             new(
                 customer.Id,
                 customer.FullName,
@@ -29,5 +29,5 @@ public sealed record CustomerResponse
         public string? Search {  get; init; }
     }
 
-    public sealed record PagedResponse<T>(
+    public sealed record PagedDto<T>(
         IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount);

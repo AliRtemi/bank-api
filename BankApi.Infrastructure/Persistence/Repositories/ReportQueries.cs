@@ -10,7 +10,7 @@ namespace BankApi.Infrastructure.Persistence.Repositories;
 
 internal sealed class ReportQueries(BankDbContext db) : IReportQueries
 {
-    public async Task<AccountStatementResponse> GetStatementAsync(
+    public async Task<AccountStatementDto> GetStatementAsync(
         Guid accountId, StatementQuery query, CancellationToken cancellationToken)
     {
         if (!await db.Accounts.AnyAsync(a => a.Id == accountId, cancellationToken))
@@ -55,7 +55,7 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
             .ThenByDescending(tx => tx.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(tx => new StatementLineResponse(
+            .Select(tx => new StatementLineDto(
                 tx.CreatedAt,
                 tx.Type.ToString(),
                 tx.Amount,
@@ -63,11 +63,11 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
                 tx.Reference))
             .ToListAsync(cancellationToken);
 
-        var page = new PagedResponse<StatementLineResponse>(items, query.Page, query.PageSize, totalCount);
-        return new AccountStatementResponse(accountId, openingBalance, page);
+        var page = new PagedDto<StatementLineDto>(items, query.Page, query.PageSize, totalCount);
+        return new AccountStatementDto(accountId, openingBalance, page);
     }
 
-    public async Task<IReadOnlyList<MonthlySummaryResponse>> GetMonthlySummaryAsync(
+    public async Task<IReadOnlyList<MonthlySummaryDto>> GetMonthlySummaryAsync(
         Guid accountId, int year, CancellationToken cancellationToken)
     {
         if (!await db.Accounts.AnyAsync(a => a.Id == accountId, cancellationToken))
@@ -81,7 +81,7 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
             .GroupBy(tx => new { tx.CreatedAt.Year, tx.CreatedAt.Month })
             .OrderBy(g => g.Key.Year)
             .ThenBy(g => g.Key.Month)
-            .Select(g => new MonthlySummaryResponse(
+            .Select(g => new MonthlySummaryDto(
                 g.Key.Year,
                 g.Key.Month,
                 g.Sum(tx => tx.Type == TransactionType.Deposit || tx.Type == TransactionType.TransferIn
@@ -92,21 +92,21 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<TopCustomerResponse>> GetTopCustomersAsync(
+    public async Task<IReadOnlyList<TopCustomerDto>> GetTopCustomersAsync(
         CancellationToken cancellationToken)
     {
         return await db.Customers
             .AsNoTracking()
             .OrderByDescending(c => c.Accounts.Sum(a => a.Balance))
             .Take(5)
-            .Select(c => new TopCustomerResponse(
+            .Select(c => new TopCustomerDto(
                 c.Id,
                 c.FullName,
                 c.Accounts.Sum(a => a.Balance)))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<PagedResponse<TransactionSearchLineResponse>> SearchTransactionsAsync(
+    public async Task<PagedDto<TransactionSearchLineDto>> SearchTransactionsAsync(
         TransactionSearchQuery query, CancellationToken cancellationToken)
     {
         IQueryable<Transaction> q = db.Transactions.AsNoTracking();
@@ -148,7 +148,7 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
             .ThenByDescending(tx => tx.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .Select(tx => new TransactionSearchLineResponse(
+            .Select(tx => new TransactionSearchLineDto(
                 tx.Id,
                 tx.AccountId,
                 tx.Account.AccountNumber,
@@ -159,6 +159,6 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
                 tx.Reference))
             .ToListAsync(cancellationToken);
 
-        return new PagedResponse<TransactionSearchLineResponse>(items, query.Page, query.PageSize, totalCount);
+        return new PagedDto<TransactionSearchLineDto>(items, query.Page, query.PageSize, totalCount);
     }
 }

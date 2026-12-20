@@ -4,15 +4,15 @@ namespace BankApi.Application.Reports;
 
 public interface IReportService
 {
-    Task<AccountStatementResponse> GetStatementAsync(
+    Task<AccountStatementDto> GetStatementAsync(
         Guid accountId, StatementQuery query, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<MonthlySummaryResponse>> GetMonthlySummaryAsync(
+    Task<IReadOnlyList<MonthlySummaryDto>> GetMonthlySummaryAsync(
         Guid AccountId, int year,  CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<TopCustomerResponse>> GetTopCustomersAsync(
+    Task<IReadOnlyList<TopCustomerDto>> GetTopCustomersAsync(
         CancellationToken cancellationToken);
 
-    Task<PagedResponse<TransactionSearchLineResponse>> SearchTransactionsAsync(
+    Task<PagedDto<TransactionSearchLineDto>> SearchTransactionsAsync(
         TransactionSearchQuery query,  CancellationToken cancellationToken);
 }

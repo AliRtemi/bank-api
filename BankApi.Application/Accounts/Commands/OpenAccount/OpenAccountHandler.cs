@@ -12,9 +12,9 @@ public sealed class OpenAccountHandler(
     IUnitOfWork unitOfWork,
     IClock clock,
     IAccountNumberGenerator accountNumberGenerator,
-    ICurrentUser currentUser) : IRequestHandler<OpenAccountCommand, AccountResponse>
+    ICurrentUser currentUser) : IRequestHandler<OpenAccountCommand, AccountDto>
 {
-    public async Task<AccountResponse> Handle(
+    public async Task<AccountDto> Handle(
         OpenAccountCommand cmd, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAdmin && cmd.CustomerId != currentUser.CustomerId)
@@ -43,6 +43,6 @@ public sealed class OpenAccountHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return account.ToResponse();
+        return account.ToDto();
     }
 }

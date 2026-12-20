@@ -4,11 +4,7 @@ using BankApi.Domain.Enums;
 
 namespace BankApi.Domain.Dtos;
 
-public sealed record OpenAccountRequest(
-    [Required] AccountType? Type,
-    [Range(typeof(decimal), "0", "1000000000")] decimal OpeningDeposit);
-
-public sealed record AccountResponse(
+public sealed record AccountDto(
     Guid Id,
     string AccountNumber,
     Guid CustomerId,
@@ -19,6 +15,6 @@ public sealed record AccountResponse(
 
 public static class AccountMappings
 {
-    public static AccountResponse ToResponse(this Account a) =>
+    public static AccountDto ToDto(this Account a) =>
         new(a.Id, a.AccountNumber, a.CustomerId, a.Type, a.Balance, a.Status, a.OpenedAt);
 }

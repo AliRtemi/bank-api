@@ -26,10 +26,10 @@ public sealed class AuthController(ISender sender) : ControllerBase
     /// <response code="400">Invalid registration details.</response>
     /// <response code="409">Email is already registered.</response>
     [HttpPost("register")]
-    [ProducesResponseType<RegisterResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<RegisterDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<RegisterResponse>> Register(
+    public async Task<ActionResult<RegisterDto>> Register(
         RegisterRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(

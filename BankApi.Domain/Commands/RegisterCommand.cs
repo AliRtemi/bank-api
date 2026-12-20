@@ -7,4 +7,4 @@ public sealed record RegisterCommand(
     string FullName,
     string Email,
     string PhoneNumber,
-    string Password) : IRequest<RegisterResponse>;
+    string Password) : IRequest<RegisterDto>;

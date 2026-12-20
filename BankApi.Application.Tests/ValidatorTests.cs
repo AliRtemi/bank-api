@@ -1,12 +1,9 @@
-﻿using BankApi.Application.Accounts.Commands.Deposit;
-using BankApi.Application.Accounts.Commands.OpenAccount;
-using BankApi.Application.Accounts.Commands.Withdraw;
-using BankApi.Application.Auth.Commands.Register;
+﻿using BankApi.Application.Auth.Commands.Register;
 using BankApi.Application.Common.Options;
-using BankApi.Application.Transfers.Commands.Transfer;
 using BankApi.Domain.Enums;
 using FluentValidation.TestHelper;
 using Microsoft.Extensions.Options;
+using WebApplication1.Validators;
 
 namespace BankApi.Application.Tests;
 

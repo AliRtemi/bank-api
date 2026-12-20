@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace BankApi.Application.Accounts.Commands.Deposit;
+namespace WebApplication1.Validators;
 
 public sealed class DepositCommandValidator : AbstractValidator<DepositCommand>
 {
