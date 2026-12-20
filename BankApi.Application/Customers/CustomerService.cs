@@ -7,25 +7,25 @@ namespace BankApi.Application.Customers;
 
 public class CustomerService(IUnitOfWork unitOfWork, IClock clock) : ICustomerService
 {
-    public async Task<PagedResponse<CustomerResponse>> GetPageAsync(
+    public async Task<PagedDto<CustomerDto>> GetPageAsync(
         CustomerQuery query, CancellationToken cancellationToken)
     {
         var (items, totalCount) = await unitOfWork.Customers.GetPageAsync(query, cancellationToken);
 
-        var mapped = items.Select(c => c.ToResponse()).ToList();
+        var mapped = items.Select(c => c.ToDto()).ToList();
 
-        return new PagedResponse<CustomerResponse>(mapped, query.Page, query.PageSize, totalCount);
+        return new PagedDto<CustomerDto>(mapped, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<CustomerResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<CustomerDto> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var customer = await unitOfWork.Customers.GetByIdAsync(id, cancellationToken)
             ?? throw new NotFoundExceptions("Customer", id);
 
-        return customer.ToResponse();
+        return customer.ToDto();
     }
 
-    public async Task<CustomerResponse> CreateAsync(
+    public async Task<CustomerDto> CreateAsync(
         CreateCustomerRequest request, CancellationToken cancellationToken)
     {
         var customer = new Customer
@@ -41,7 +41,7 @@ public class CustomerService(IUnitOfWork unitOfWork, IClock clock) : ICustomerSe
         unitOfWork.Customers.Add(customer);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return customer.ToResponse();
+        return customer.ToDto();
     }
 
     public async Task UpdateAsync(
@@ -73,10 +73,10 @@ public class CustomerService(IUnitOfWork unitOfWork, IClock clock) : ICustomerSe
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<CustomerResponse>> SearchByEmailDomainAsync(
+    public async Task<IReadOnlyList<CustomerDto>> SearchByEmailDomainAsync(
         string emailDomain, CancellationToken cancellationToken)
     {
         var list = await unitOfWork.Customers.SearchByEmailDomainAsync(emailDomain, cancellationToken);
-        return list.Select(c => c.ToResponse()).ToList();
+        return list.Select(c => c.ToDto()).ToList();
     }
 }

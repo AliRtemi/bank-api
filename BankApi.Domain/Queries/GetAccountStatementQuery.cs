@@ -3,4 +3,4 @@ using MediatR;
 
 namespace BankApi.Domain.Queries;
 
-public sealed record GetAccountStatementQuery(Guid AccountId, StatementQuery Filter) : IRequest<AccountStatementResponse>;
+public sealed record GetAccountStatementQuery(Guid AccountId, StatementQuery Filter) : IRequest<AccountStatementDto>;

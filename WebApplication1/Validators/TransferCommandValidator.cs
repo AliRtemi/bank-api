@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace BankApi.Application.Transfers.Commands.Transfer;
+namespace WebApplication1.Validators;
 
 public sealed class TransferCommandValidator : AbstractValidator<TransferCommand>
 {

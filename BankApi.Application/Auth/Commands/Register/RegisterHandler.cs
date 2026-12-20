@@ -10,9 +10,9 @@ namespace BankApi.Application.Auth.Commands.Register;
 public sealed class RegisterHandler(
     IPasswordService passwords,
     IUnitOfWork unitOfWork,
-    IClock clock) : IRequestHandler<RegisterCommand, RegisterResponse>
+    IClock clock) : IRequestHandler<RegisterCommand, RegisterDto>
 {
-    public async Task<RegisterResponse> Handle(
+    public async Task<RegisterDto> Handle(
         RegisterCommand cmd, CancellationToken cancellationToken)
     {
         var normalizedEmail = cmd.Email.Trim().ToLowerInvariant();
@@ -44,6 +44,6 @@ public sealed class RegisterHandler(
         unitOfWork.Users.Add(user);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new RegisterResponse(user.Id, customer.Id, user.Email);
+        return new RegisterDto(user.Id, customer.Id, user.Email);
     }
 }

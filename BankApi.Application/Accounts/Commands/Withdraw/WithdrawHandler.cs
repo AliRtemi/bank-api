@@ -9,9 +9,9 @@ public sealed class WithdrawHandler(
     IUnitOfWork unitOfWork,
     IClock clock,
     ILogger<WithdrawHandler> logger,
-    ICurrentUser currentUser) : IRequestHandler<WithdrawCommand, TransactionResponse>
+    ICurrentUser currentUser) : IRequestHandler<WithdrawCommand, TransactionDto>
 {
-    public async Task<TransactionResponse> Handle(
+    public async Task<TransactionDto> Handle(
         WithdrawCommand cmd, CancellationToken cancellationToken)
     {
         var account = await unitOfWork.Accounts.GetByIdAsync(cmd.AccountId, cancellationToken)
@@ -26,6 +26,6 @@ public sealed class WithdrawHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Withdrew {Amount} from account {AccountId}", cmd.Amount, cmd.AccountId);
-        return tx.ToResponse();
+        return tx.ToDto();
     }
 }

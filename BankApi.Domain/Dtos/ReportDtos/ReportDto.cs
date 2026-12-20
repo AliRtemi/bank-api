@@ -12,26 +12,26 @@ public sealed class StatementQuery
     [Range(1, 100)] public int PageSize { get; init; } = 20;
 }
 
-public sealed record StatementLineResponse(
+public sealed record StatementLineDto(
     DateTimeOffset CreatedAt,
     string Type,
     decimal amount,
     decimal BalanceAfter,
     string? Reference);
 
-public sealed record AccountStatementResponse(
+public sealed record AccountStatementDto(
     Guid AccountId,
     decimal OpeningBalance,
-    PagedResponse<StatementLineResponse> Lines);
+    PagedDto<StatementLineDto> Lines);
 
-public sealed record MonthlySummaryResponse(
+public sealed record MonthlySummaryDto(
     int Year,
     int Month,
     decimal TotalIn,
     decimal TotalOut,
     int Count);
 
-public sealed record TopCustomerResponse(
+public sealed record TopCustomerDto(
     Guid CustomerId,
     string FullName,
     decimal TotalBalance);
@@ -49,7 +49,7 @@ public sealed class TransactionSearchQuery
     [Range(1, 100)] public int PageSize { get; init; } = 20;
 }
 
-public sealed record TransactionSearchLineResponse(
+public sealed record TransactionSearchLineDto(
     Guid Id,
     Guid AccountId,
     string AccountNumber,

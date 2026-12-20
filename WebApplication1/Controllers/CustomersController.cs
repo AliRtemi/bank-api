@@ -21,9 +21,9 @@ public sealed class CustomersController(ICustomerService customers) : Controller
     /// <response code="400">Invalid paging parameters.</response>
 
     [HttpGet]
-    [ProducesResponseType<PagedResponse<CustomerResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<PagedDto<CustomerDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<PagedResponse<CustomerResponse>>>
+    public async Task<ActionResult<PagedDto<CustomerDto>>>
         GetAll([FromQuery] CustomerQuery query, CancellationToken cancellationToken) =>
         await customers.GetPageAsync(query, cancellationToken);
 
@@ -33,9 +33,9 @@ public sealed class CustomersController(ICustomerService customers) : Controller
     /// <response code="200">The customer was found.</response>
     /// <response code="404">The customer does not exist.</response>
     [HttpGet("{id:guid}")]
-    [ProducesResponseType<CustomerResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<CustomerDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CustomerResponse>> GetById(Guid id, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<CustomerDto>> GetById(Guid id, CancellationToken cancellationToken) =>
         await customers.GetByIdAsync(id, cancellationToken);
 
     /// <summary>Creates a new customer.</summary>
@@ -44,9 +44,9 @@ public sealed class CustomersController(ICustomerService customers) : Controller
     /// <response code="201">The customer was created.</response>
     /// <response code="400">Invalid customer details.</response>
     [HttpPost]
-    [ProducesResponseType<CustomerResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<CustomerDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<CustomerResponse>> Create(CreateCustomerRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<CustomerDto>> Create(CreateCustomerRequest request, CancellationToken cancellationToken)
     {
         var response = await customers.CreateAsync(request, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
@@ -63,7 +63,7 @@ public sealed class CustomersController(ICustomerService customers) : Controller
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CustomerResponse>> Update(Guid id, UpdateCustomerRequest request,
+    public async Task<ActionResult<CustomerDto>> Update(Guid id, UpdateCustomerRequest request,
         CancellationToken cancellationToken)
     { await customers.UpdateAsync(id, request, cancellationToken); return NoContent(); }
 
@@ -85,9 +85,9 @@ public sealed class CustomersController(ICustomerService customers) : Controller
     /// <response code="200">Matching customers.</response>
     /// <response code="400">Missing emailDomain query parameter.</response>
     [HttpGet("search")]
-    [ProducesResponseType<IReadOnlyList<CustomerResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<CustomerDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<IReadOnlyList<CustomerResponse>>> Search(
+    public async Task<ActionResult<IReadOnlyList<CustomerDto>>> Search(
         [FromQuery, Required] string emailDomain, CancellationToken cancellationToken) =>
         Ok(await customers.SearchByEmailDomainAsync(emailDomain, cancellationToken));
 }

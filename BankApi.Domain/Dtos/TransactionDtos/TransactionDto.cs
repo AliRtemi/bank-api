@@ -23,7 +23,7 @@ public sealed record TransferRequest(
     [Range(typeof(decimal), "0.01", "1000000000")] decimal Amount,
     string? Reference);
 
-public sealed record TransactionResponse(
+public sealed record TransactionDto(
     Guid Id,
     Guid AccountId,
     TransactionType Type,
@@ -34,6 +34,6 @@ public sealed record TransactionResponse(
 
 public static class TransactionMappings
 {
-    public static TransactionResponse ToResponse(this Transaction t) =>
+    public static TransactionDto ToDto(this Transaction t) =>
         new(t.Id, t.AccountId, t.Type, t.Amount, t.BalanceAfter, t.Reference, t.CreatedAt);
 }

@@ -13,6 +13,7 @@ using Microsoft.OpenApi;
 using WebApplication1.Auth;
 using WebApplication1.Exceptions;
 using WebApplication1.MiddleWare;
+using FluentValidation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +48,8 @@ builder.Services.AddSwaggerGen(options =>
         Path.Combine(AppContext.BaseDirectory, xmlFile),
         includeControllerXmlComments: true);
 });
+
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());

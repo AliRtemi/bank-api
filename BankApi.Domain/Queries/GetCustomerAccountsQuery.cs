@@ -3,4 +3,4 @@ using BankApi.Domain.Dtos;
 
 namespace BankApi.Domain.Queries;
 
-public sealed record GetCustomerAccountsQuery(Guid CustomerId) : IRequest<IReadOnlyList<AccountResponse>>;
+public sealed record GetCustomerAccountsQuery(Guid CustomerId) : IRequest<IReadOnlyList<AccountDto>>;

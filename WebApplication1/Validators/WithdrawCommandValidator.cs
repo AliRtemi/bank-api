@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace BankApi.Application.Accounts.Commands.Withdraw;
+namespace WebApplication1.Validators;
 
 public sealed class WithdrawCommandValidator : AbstractValidator<WithdrawCommand>
 {

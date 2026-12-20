@@ -5,11 +5,10 @@ using MediatR;
 namespace BankApi.Application.Accounts.Queries.GetAccountTransactions;
 
 public sealed class GetAccountTransactionsHandler(
-    IAccountQueries queries,
     ICurrentUser currentUser,
-    IUnitOfWork unitOfWork) : IRequestHandler<GetAccountTransactionsQuery, IReadOnlyList<TransactionResponse>>
+    IUnitOfWork unitOfWork) : IRequestHandler<GetAccountTransactionsQuery, IReadOnlyList<TransactionDto>>
 {
-    public async Task<IReadOnlyList<TransactionResponse>> Handle(
+    public async Task<IReadOnlyList<TransactionDto>> Handle(
         GetAccountTransactionsQuery query, CancellationToken cancellationToken)
     {
         var account = await unitOfWork.Accounts.GetByIdAsync(query.AccountId, cancellationToken)
@@ -18,6 +17,6 @@ public sealed class GetAccountTransactionsHandler(
         if (!currentUser.IsAdmin && account.CustomerId != currentUser.CustomerId)
             throw new ForbiddenAccessException();
 
-        return await queries.GetTransactionsAsync(query.AccountId, cancellationToken);
+        return await unitOfWork.Accounts.GetTransactionsAsync(query.AccountId, cancellationToken);
     }
 }

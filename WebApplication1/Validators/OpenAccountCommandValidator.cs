@@ -2,7 +2,7 @@
 using FluentValidation;
 using Microsoft.Extensions.Options;
 
-namespace BankApi.Application.Accounts.Commands.OpenAccount;
+namespace WebApplication1.Validators;
 
 public sealed class OpenAccountCommandValidator : AbstractValidator<OpenAccountCommand>
 {

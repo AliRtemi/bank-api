@@ -27,12 +27,12 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     /// <response code="409">Concurrency conflict.</response>
     /// <response code="422">Account is closed or rule violated.</response>
     [HttpPost("api/accounts/{id:guid}/deposit")]
-    [ProducesResponseType<TransactionResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<TransactionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<ActionResult<TransactionResponse>> Deposit(
+    public async Task<ActionResult<TransactionDto>> Deposit(
         Guid id,
         AmountRequest request,
         [FromServices] DepositHandler handler,
@@ -50,12 +50,12 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     /// <response code="409">Concurrency conflict.</response>
     /// <response code="422">Insufficient funds or account not active.</response>
     [HttpPost("api/accounts/{id:guid}/withdraw")]
-    [ProducesResponseType<TransactionResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<TransactionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<ActionResult<TransactionResponse>> Withdraw(
+    public async Task<ActionResult<TransactionDto>> Withdraw(
         Guid id,
         AmountRequest request,
         [FromServices] WithdrawHandler handler,
@@ -72,12 +72,12 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     /// <response code="409">Concurrency conflict.</response>
     /// <response code="422">Insufficient funds, same-account transfer, or invalid status.</response>
     [HttpPost("api/transfers")]
-    [ProducesResponseType<IReadOnlyList<TransactionResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<TransactionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public async Task<ActionResult<IReadOnlyList<TransactionResponse>>> Transfer(
+    public async Task<ActionResult<IReadOnlyList<TransactionDto>>> Transfer(
         TransferRequest request,
         [FromServices] TransferHandler handler,
         CancellationToken cancellationToken) =>
@@ -92,9 +92,9 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     /// <response code="200">List of transactions.</response>
     /// <response code="404">Account not found.</response>
     [HttpGet("api/accounts/{id:guid}/transactions")]
-    [ProducesResponseType<IReadOnlyList<TransactionResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<TransactionDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<TransactionResponse>>> GetByAccount(
+    public async Task<ActionResult<IReadOnlyList<TransactionDto>>> GetByAccount(
         Guid id,
         [FromServices] GetAccountTransactionsHandler handler,
         CancellationToken cancellationToken) =>

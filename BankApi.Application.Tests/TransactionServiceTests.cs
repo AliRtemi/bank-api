@@ -96,6 +96,11 @@ public class TransactionServiceTests
         public void Add(Account account) => _accounts.Add(account);
 
         public void Remove(Account entity) => _accounts.Remove(entity);
+
+        public Task<AccountDto?> GetDtoByIdAsync(Guid id, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task<IReadOnlyList<AccountDto>> GetDtosByCustomerIdAsync(Guid customerId, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task<IReadOnlyList<TransactionDto>> GetTransactionsAsync(Guid accountId, CancellationToken cancellationToken) => throw new NotImplementedException();
+        public Task<AccountStatementDto> GetStatementAsync(Guid accountId, StatementQuery query, CancellationToken cancellationToken) => throw new NotImplementedException();
     }
 
     private sealed class FakeTransactionRepository : ITransactionRepository

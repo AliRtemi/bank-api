@@ -12,4 +12,4 @@ public sealed record LoginRequest(
     [Required, EmailAddress] string Email,
     [Required] string Password);
 
-public sealed record RegisterResponse(Guid UserId, Guid CustomerId, string Email);
+public sealed record RegisterDto(Guid UserId, Guid CustomerId, string Email);

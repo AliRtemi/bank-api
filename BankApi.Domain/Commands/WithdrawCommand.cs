@@ -3,4 +3,4 @@ using MediatR;
 
 namespace BankApi.Domain.Commands;
 
-public sealed record WithdrawCommand(Guid AccountId, decimal Amount, string? Reference) : IRequest<TransactionResponse>;
+public sealed record WithdrawCommand(Guid AccountId, decimal Amount, string? Reference) : IRequest<TransactionDto>;

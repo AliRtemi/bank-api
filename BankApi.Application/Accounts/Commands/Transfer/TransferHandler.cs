@@ -11,9 +11,9 @@ public sealed class TransferHandler(
     IClock clock,
     ILogger<TransferHandler> logger,
     IPublisher publisher,
-    ICurrentUser currentUser) : IRequestHandler<TransferCommand, IReadOnlyList<TransactionResponse>>
+    ICurrentUser currentUser) : IRequestHandler<TransferCommand, IReadOnlyList<TransactionDto>>
 {
-    public async Task<IReadOnlyList<TransactionResponse>> Handle(
+    public async Task<IReadOnlyList<TransactionDto>> Handle(
         TransferCommand cmd, CancellationToken cancellationToken)
     {
         if (cmd.FromAccountId == cmd.ToAccountId)
@@ -51,6 +51,6 @@ public sealed class TransferHandler(
             "Transferred {Amount} from {FromAccountId} to {ToAccountId} with reference {Reference}",
             cmd.Amount, cmd.FromAccountId, cmd.ToAccountId, reference);
 
-        return [outTx.ToResponse(), inTx.ToResponse()];
+        return [outTx.ToDto(), inTx.ToDto()];
     }
 }

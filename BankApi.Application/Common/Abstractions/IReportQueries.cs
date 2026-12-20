@@ -5,12 +5,12 @@ namespace BankApi.Application.Common.Abstractions;
 
 public interface IReportQueries
 {
-    Task<AccountStatementResponse> GetStatementAsync(
+    Task<AccountStatementDto> GetStatementAsync(
         Guid accountId, StatementQuery query, CancellationToken cancellationToken);
-    Task<IReadOnlyList<MonthlySummaryResponse>> GetMonthlySummaryAsync(
+    Task<IReadOnlyList<MonthlySummaryDto>> GetMonthlySummaryAsync(
         Guid accountId, int year, CancellationToken cancellationToken);
-    Task<IReadOnlyList<TopCustomerResponse>> GetTopCustomersAsync(
+    Task<IReadOnlyList<TopCustomerDto>> GetTopCustomersAsync(
         CancellationToken cancellationToken);
-    Task<PagedResponse<TransactionSearchLineResponse>> SearchTransactionsAsync(
+    Task<PagedDto<TransactionSearchLineDto>> SearchTransactionsAsync(
         TransactionSearchQuery query, CancellationToken cancellationToken);
 }
