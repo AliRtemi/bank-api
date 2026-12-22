@@ -1,5 +1,4 @@
 ﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -18,17 +17,17 @@ public sealed class TransferHandler(
     {
         if (cmd.FromAccountId == cmd.ToAccountId)
         {
-            throw new BusinessRuleException("Cannot transfer to the same account.");
+            throw AppException.FailedPrecondition("Cannot transfer to the same account.");
         }
 
         var from = await accounts.GetByIdAsync(cmd.FromAccountId, cancellationToken)
-            ?? throw new NotFoundExceptions("Account", cmd.FromAccountId);
+            ?? throw AppException.NotFound($"Account '{cmd.FromAccountId}' was not found.");
 
         if (!currentUser.IsAdmin && from.CustomerId != currentUser.CustomerId)
-            throw new ForbiddenAccessException();
+            throw AppException.PermissionDenied();
 
         var to = await accounts.GetByIdAsync(cmd.ToAccountId, cancellationToken)
-            ?? throw new NotFoundExceptions("Account", cmd.ToAccountId);
+            ?? throw AppException.NotFound($"Account '{cmd.FromAccountId}' was not found.");
 
         var now = clock.UtcNow;
         var reference = string.IsNullOrWhiteSpace(cmd.Reference)

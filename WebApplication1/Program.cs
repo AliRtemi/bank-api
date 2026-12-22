@@ -11,9 +11,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using WebApplication1.Auth;
-using WebApplication1.Exceptions;
 using WebApplication1.MiddleWare;
-using FluentValidation;
+using WebApplication1;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,9 +43,9 @@ builder.Services.AddSwaggerGen(options =>
     });
 
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    options.IncludeXmlComments(
-        Path.Combine(AppContext.BaseDirectory, xmlFile),
-        includeControllerXmlComments: true);
+
+    options.EnableAnnotations();
+    options.OperationFilter<UnwrapApiResponseFilter>();
 });
 
 
@@ -83,11 +82,6 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
-builder.Services.AddExceptionHandler<BankExceptionHandler>();
-
 builder.Services.Configure<BankOptions>(
     builder.Configuration.GetSection(BankOptions.SectionName));
 
@@ -115,7 +109,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseExceptionHandler();
+app.UseMiddleware<ApiExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

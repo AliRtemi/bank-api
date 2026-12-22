@@ -1,5 +1,4 @@
 ﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
 using MediatR;
 
 namespace BankApi.Application.Accounts.Queries.GetCustomerAccounts;
@@ -12,11 +11,11 @@ public sealed class GetCustomerAccountsHandler(
         GetCustomerAccountsQuery query, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAdmin && query.CustomerId != currentUser.CustomerId)
-            throw new ForbiddenAccessException();
+            throw AppException.PermissionDenied();
 
         if (!await unitOfWork.Customers.ExistsAsync(query.CustomerId, cancellationToken))
         {
-            throw new NotFoundExceptions("Customer", query.CustomerId);
+            throw AppException.NotFound($"Customer '{query.CustomerId}' was not found.");
         }
 
         return await unitOfWork.Accounts.GetDtosByCustomerIdAsync(query.CustomerId, cancellationToken);

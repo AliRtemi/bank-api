@@ -72,20 +72,20 @@ public class Account : IEntity
     private static void EnsurePositive(decimal amount)
     {
         if (amount <= 0m)
-            throw new DomainException("Amount must be greater than zero.");
+            throw AppException.FailedPrecondition("Amount must be greater than zero.");
     }
 
     private void EnsureCanReceive()
     {
         if (Status == AccountStatus.Closed)
-            throw new DomainException($"Account {AccountNumber} is closed.");
+            throw AppException.FailedPrecondition($"Account {AccountNumber} is closed.");
     }
 
     private void EnsureCanPayOut(decimal amount)
     {
         if (Status != AccountStatus.Active)
-            throw new DomainException($"Account {AccountNumber} is not active.");
+            throw AppException.FailedPrecondition($"Account {AccountNumber} is not active.");
         if (Balance < amount)
-            throw new DomainException("Insufficient funds.");
+            throw AppException.FailedPrecondition("Insufficient funds.");
     }
 }

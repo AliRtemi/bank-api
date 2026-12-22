@@ -1,5 +1,4 @@
 ﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 using MediatR;
@@ -17,7 +16,7 @@ public sealed class RegisterHandler(
         var normalizedEmail = cmd.Email.Trim().ToLowerInvariant();
         if (await unitOfWork.Users.EmailExistsAsync(normalizedEmail, cancellationToken))
         {
-            throw new BusinessRuleException("A user with this email already exists.", 409);
+            throw AppException.AlreadyExists("A user with this email already exists.");
         }
 
         var customer = new Customer

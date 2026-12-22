@@ -1,7 +1,5 @@
-﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
-using BankApi.Application.Customers;
-using BankApi.Application.Reports;
+﻿using System.Security.Cryptography;
+using BankApi.Application.Common.Abstractions;
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +13,7 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
     {
         if (!await db.Accounts.AnyAsync(a => a.Id == accountId, cancellationToken))
         {
-            throw new NotFoundExceptions("Account", accountId);
+            throw AppException.NotFound($"Account '{accountId}' was not found.");
         }
 
         DateTimeOffset? fromUtc = query.From is { } f
@@ -72,7 +70,7 @@ internal sealed class ReportQueries(BankDbContext db) : IReportQueries
     {
         if (!await db.Accounts.AnyAsync(a => a.Id == accountId, cancellationToken))
         {
-            throw new NotFoundExceptions("Account", accountId);
+            throw AppException.NotFound($"Account '{accountId}' was not found.");
         }
 
         return await db.Transactions

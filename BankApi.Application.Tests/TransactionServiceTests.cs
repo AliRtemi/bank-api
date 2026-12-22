@@ -3,7 +3,6 @@ using BankApi.Application.Accounts.Commands.Withdraw;
 using BankApi.Application.Common.Abstractions;
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;
-using BankApi.Domain.Exceptions;
 using Microsoft.Extensions.Logging.Abstractions;
 
 
@@ -43,7 +42,7 @@ public class TransactionServiceTests
         var uow = new FakeUnitOfWork(accounts, transactions);
 
         var handler = new WithdrawHandler(uow, clock, NullLogger<WithdrawHandler>.Instance, new FakeCurrentUser());
-        await Assert.ThrowsAsync<DomainException>(() =>
+        await Assert.ThrowsAsync<AppException>(() =>
             handler.Handle(
                 new WithdrawCommand(account.Id, 150m, "Too much"),
                 CancellationToken.None));

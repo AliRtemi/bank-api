@@ -1,5 +1,4 @@
 ﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
 using BankApi.Domain.Entities;
 using MediatR;
 
@@ -24,7 +23,7 @@ public sealed class GetCustomerByIdHandler(IUnitOfWork unitOfWork)
         GetCustomerByIdQuery request, CancellationToken cancellationToken)
     {
         var customer = await unitOfWork.Customers.GetByIdAsync(request.Id, cancellationToken)
-            ?? throw new NotFoundExceptions("Customer", request.Id);
+            ?? throw AppException.NotFound($"Customer '{request.Id}' was not found.");
         return customer.ToDto();
     }
 }
@@ -58,7 +57,7 @@ public sealed class UpdateCustomerHandler(IUnitOfWork unitOfWork)
         UpdateCustomerCommand request, CancellationToken cancellationToken)
     {
         var customer = await unitOfWork.Customers.GetByIdAsync(request.Id, cancellationToken)
-            ?? throw new NotFoundExceptions("Customer", request.Id);
+            ?? throw AppException.NotFound($"Customer '{request.Id}' was not found.");
 
         customer.FullName = request.FullName;
         customer.Email = request.Email;
@@ -74,10 +73,10 @@ public sealed class DeleteCustomerHandler(IUnitOfWork unitOfWork)
         DeleteCustomerCommand request, CancellationToken cancellationToken)
     {
         var customer = await unitOfWork.Customers.GetByIdAsync(request.Id, cancellationToken)
-            ?? throw new NotFoundExceptions("Customer", request.Id);
+            ?? throw AppException.NotFound($"Customer '{request.Id}' was not found.");
 
         if (await unitOfWork.Customers.HasAccountsAsync(request.Id, cancellationToken))
-            throw new BusinessRuleException("Cannot delete a customer who still has accounts.", 409);
+            throw AppException.AlreadyExists("Cannot delete a customer who still has accounts.");
 
         unitOfWork.Customers.Remove(customer);
         await unitOfWork.SaveChangesAsync(cancellationToken);

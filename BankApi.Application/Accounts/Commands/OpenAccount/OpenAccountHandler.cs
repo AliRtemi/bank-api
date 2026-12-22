@@ -1,5 +1,4 @@
 ﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
 using BankApi.Domain.Entities;
 using MediatR;
 
@@ -17,11 +16,11 @@ public sealed class OpenAccountHandler(
         OpenAccountCommand cmd, CancellationToken cancellationToken)
     {
         if (!currentUser.IsAdmin && cmd.CustomerId != currentUser.CustomerId)
-            throw new ForbiddenAccessException();
+            throw AppException.PermissionDenied();
 
         if (!await customers.ExistsAsync(cmd.CustomerId, cancellationToken))
         {
-            throw new NotFoundExceptions("Customer", cmd.CustomerId);
+            throw AppException.NotFound($"Customer '{cmd.CustomerId}' was not found.");
         }
 
         string accountNumber;

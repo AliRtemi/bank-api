@@ -1,5 +1,4 @@
 ﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -16,10 +15,10 @@ public sealed class DepositHandler(
         DepositCommand cmd, CancellationToken cancellationToken)
     {
         var account = await unitOfWork.Accounts.GetByIdAsync(cmd.AccountId, cancellationToken)
-            ?? throw new NotFoundExceptions("Account", cmd.AccountId);
+    ?? throw AppException.NotFound($"Account '{cmd.AccountId}' was not found.");
 
         if (!currentUser.IsAdmin && account.CustomerId != currentUser.CustomerId)
-            throw new ForbiddenAccessException();
+            throw AppException.PermissionDenied();
 
         var tx = account.Deposit(cmd.Amount, cmd.Reference, clock.UtcNow);
         unitOfWork.Transactions.Add(tx);
