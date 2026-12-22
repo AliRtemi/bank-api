@@ -1,7 +1,4 @@
 ﻿using BankApi.Application.Common.Behaviors;
-using BankApi.Application.Customers;
-using BankApi.Application.Reports;
-using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BankApi.Application;
@@ -17,9 +14,6 @@ public static class DependencyInjection
             cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
-
-        services.AddScoped<ICustomerService, CustomerService>();
-        services.AddScoped<IReportService, ReportService>();
 
         return services;
     }

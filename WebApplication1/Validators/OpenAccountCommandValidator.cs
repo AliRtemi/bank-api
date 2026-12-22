@@ -11,7 +11,7 @@ public sealed class OpenAccountCommandValidator : AbstractValidator<OpenAccountC
         var minimum = options.Value.MinimumOpeningBalance;
 
         RuleFor(x => x.CustomerId).NotEmpty();
-        RuleFor(x => x.Type).IsInEnum();
+        RuleFor(x => x.Type).NotNull().IsInEnum();
         RuleFor(x => x.OpeningDeposit)
             .GreaterThanOrEqualTo(minimum)
             .WithMessage($"Opening deposit must be at least {minimum}.")

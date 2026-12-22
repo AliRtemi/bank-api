@@ -5,6 +5,6 @@ using MediatR;
 namespace BankApi.Domain.Commands;
 
 public sealed record WithdrawCommand(
-    [property: JsonIgnore] Guid AccountId, 
+    Guid AccountId, 
     decimal Amount, 
     string? Reference) : IRequest<TransactionDto>;

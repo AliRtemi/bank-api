@@ -4,84 +4,28 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
 
-/// <summary>Deposit, withdraw, transfer money and view transaction history.</summary>
-[ApiController]
-[Produces("application/json")]
-[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
 [Authorize]
-public sealed class TransactionsController(ISender sender) : ControllerBase
+[ApiController]
+[Route("api/[controller]")]
+public class TransactionsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Deposits money into an active or frozen account.</summary>
-    /// <param name="id">Account id.</param>
-    /// <param name="command">Deposit amount and optional reference.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">Deposit succeeded.</response>
-    /// <response code="400">Invalid amount.</response>
-    /// <response code="404">Account not found.</response>
-    /// <response code="409">Concurrency conflict.</response>
-    /// <response code="422">Account is closed or rule violated.</response>
-    [HttpPost("api/accounts/{id:guid}/deposit")]
-    [ProducesResponseType<TransactionDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [HttpPost("deposit")]
     public async Task<ActionResult<TransactionDto>> Deposit(
-        Guid id,
-        DepositCommand command,
-        CancellationToken cancellationToken) =>
-        await sender.Send(command with { AccountId = id }, cancellationToken);
+        [FromBody] DepositCommand command, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(command, cancellationToken));
 
-    /// <summary>Withdraws money from an active account.</summary>
-    /// <param name="id">Account id.</param>
-    /// <param name="command">Withdrawal amount and optional reference.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">Withdrawal succeeded.</response>
-    /// <response code="400">Invalid amount.</response>
-    /// <response code="404">Account not found.</response>
-    /// <response code="409">Concurrency conflict.</response>
-    /// <response code="422">Insufficient funds or account not active.</response>
-    [HttpPost("api/accounts/{id:guid}/withdraw")]
-    [ProducesResponseType<TransactionDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [HttpPost("withdraw")]
     public async Task<ActionResult<TransactionDto>> Withdraw(
-        Guid id,
-        WithdrawCommand command,
-        CancellationToken cancellationToken) =>
-        await sender.Send(command with { AccountId = id }, cancellationToken);
+        [FromBody] WithdrawCommand command, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(command, cancellationToken));
 
-    /// <summary>Transfers money between two accounts.</summary>
-    /// <param name="command">Source account, destination account, amount and reference.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">Transfer succeeded (returns TransferOut and TransferIn).</response>
-    /// <response code="400">Invalid transfer request.</response>
-    /// <response code="404">Source or destination account not found.</response>
-    /// <response code="409">Concurrency conflict.</response>
-    /// <response code="422">Insufficient funds, same-account transfer, or invalid status.</response>
-    [HttpPost("api/transfers")]
-    [ProducesResponseType<IReadOnlyList<TransactionDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [HttpPost("transfer")]
     public async Task<ActionResult<IReadOnlyList<TransactionDto>>> Transfer(
-        TransferCommand command,
-        CancellationToken cancellationToken) =>
-        Ok(await sender.Send(command, cancellationToken));
+        [FromBody] TransferCommand command, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(command, cancellationToken));
 
-    /// <summary>Lists transactions for an account, newest first.</summary>
-    /// <param name="id">Account id.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">List of transactions.</response>
-    /// <response code="404">Account not found.</response>
-    [HttpGet("api/accounts/{id:guid}/transactions")]
-    [ProducesResponseType<IReadOnlyList<TransactionDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [HttpGet("account/{accountId:guid}")]
     public async Task<ActionResult<IReadOnlyList<TransactionDto>>> GetByAccount(
-        Guid id,
-        CancellationToken cancellationToken) =>
-        Ok(await sender.Send(new GetAccountTransactionsQuery(id), cancellationToken));
+        Guid accountId, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(new GetAccountTransactionsQuery(accountId), cancellationToken));
 }

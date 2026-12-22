@@ -49,7 +49,6 @@ builder.Services.AddSwaggerGen(options =>
         includeControllerXmlComments: true);
 });
 
-builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());

@@ -4,40 +4,18 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
 
-/// <summary>Register new customer accounts and log in to receive a JWT access token.</summary>
 [ApiController]
-[Route("api/auth")]
+[Route("api/[controller]")]
 [AllowAnonymous]
-[Produces("application/json")]
-[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class AuthController(ISender sender) : ControllerBase
+public class AuthController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Registers a new Customer user and creates their Customer record.</summary>
-    /// <param name="command">Registration details.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="201">User registered. Call POST /api/auth/login next.</response>
-    /// <response code="400">Invalid registration details.</response>
-    /// <response code="409">Email is already registered.</response>
     [HttpPost("register")]
-    [ProducesResponseType<RegisterDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<RegisterDto>> Register(
-        RegisterCommand command, CancellationToken cancellationToken)
-    {
-        var result = await sender.Send(command, cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, result);
-    }
+        [FromBody] RegisterCommand command, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(command, cancellationToken));
 
-    /// <summary>Logs in with email and password and returns a signed JWT access token.</summary>
-    /// <param name="command">Login credentials.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">Login succeeded.</response>
-    /// <response code="401">Invalid email or password.</response>
     [HttpPost("login")]
-    [ProducesResponseType<AccessTokenDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<AccessTokenDto>> Login(
-        LoginCommand command, CancellationToken cancellationToken) =>
-        Ok(await sender.Send(command, cancellationToken));
+        [FromBody] LoginCommand command, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(command, cancellationToken));
 }

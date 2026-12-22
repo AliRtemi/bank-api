@@ -1,10 +1,12 @@
 ﻿using BankApi.Application.Auth.Commands.Register;
 using BankApi.Application.Common.Options;
 using BankApi.Domain.Enums;
+using BankApi.Domain.Validators;
+using FluentValidation;
 using FluentValidation.TestHelper;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using WebApplication1.Validators;
-using BankApi.Domain.Validators;
 
 namespace BankApi.Application.Tests;
 
@@ -97,5 +99,21 @@ public class ValidatorTests
             new RegisterCommand("Salma Ali", "not-an-email", "0912345678", "short"));
         result.ShouldHaveValidationErrorFor(x => x.Email);
         result.ShouldHaveValidationErrorFor(x => x.Password);
+    }
+
+    [Fact]
+    public void Every_command_validator_is_registered()
+    {
+        var services = new ServiceCollection();
+        services.AddOptions<BankOptions>();
+        services.AddValidatorsFromAssembly(
+            typeof(DepositCommandValidator).Assembly);
+        var provider = services.BuildServiceProvider();
+
+        Assert.NotNull(provider.GetService<IValidator<RegisterCommand>>());
+        Assert.NotNull(provider.GetService<IValidator<DepositCommand>>());
+        Assert.NotNull(provider.GetService<IValidator<WithdrawCommand>>());
+        Assert.NotNull(provider.GetService<IValidator<TransferCommand>>());
+        Assert.NotNull(provider.GetService<IValidator<OpenAccountCommand>>());
     }
 }

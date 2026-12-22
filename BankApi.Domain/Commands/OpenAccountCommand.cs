@@ -6,6 +6,6 @@ using MediatR;
 namespace BankApi.Domain.Commands;
 
 public sealed record OpenAccountCommand(
-    [property: JsonIgnore] Guid CustomerId,
-    AccountType Type,
+    Guid CustomerId,
+    AccountType? Type,
     decimal OpeningDeposit) : IRequest<AccountDto>;

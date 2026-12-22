@@ -1,78 +1,35 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using BankApi.Application.Accounts.Queries.GetAccountStatement;
-using BankApi.Application.Customers;
-using BankApi.Application.Reports;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApplication1.Controllers;
 
-/// <summary>Account statements, monthly summaries, top customers and transaction search.</summary>
-[ApiController]
-[Produces("application/json")]
-[ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
 [Authorize]
-public sealed class ReportsController(IReportService reports, ISender sender) : ControllerBase
+[ApiController]
+[Route("api/[controller]")]
+public class ReportsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>Returns a paged account statement with opening balance, newest first.</summary>
-    /// <param name="id">Account id.</param>
-    /// <param name="query">Optional date range and paging parameters.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <param name="handler">Get account statement handler.</param>
-    /// <response code="200">The account statement.</response>
-    /// <response code="400">Invalid paging parameters.</response>
-    /// <response code="404">Account not found.</response>
-    [HttpGet("api/accounts/{id:guid}/statement")]
-    [ProducesResponseType<AccountStatementDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [HttpGet("statement/{accountId:guid}")]
     public async Task<ActionResult<AccountStatementDto>> GetStatement(
-    Guid id,
-    [FromQuery] StatementQuery query,
-    [FromServices] GetAccountStatementHandler handler,
-    CancellationToken cancellationToken) =>
-    await sender.Send(new GetAccountStatementQuery(id, query), cancellationToken);
+        Guid accountId, [FromQuery] StatementQuery query, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(new GetAccountStatementQuery(accountId, query), cancellationToken));
 
-    /// <summary>Returns monthly totals (in, out, count) for an account in a given year.</summary>
-    /// <param name="id">Account id.</param>
-    /// <param name="year">Calendar year (for example 2025).</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">Monthly summary rows.</response>
-    /// <response code="400">Invalid year.</response>
-    /// <response code="404">Account not found.</response>
-    [HttpGet("api/accounts/{id:guid}/monthly-summary")]
-    [ProducesResponseType<IReadOnlyList<MonthlySummaryDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [Authorize(Roles = "Admin")]
+    [HttpGet("monthly-summary/{accountId:guid}")]
     public async Task<ActionResult<IReadOnlyList<MonthlySummaryDto>>> GetMonthlySummary(
-        Guid id,
-        [FromQuery, Range(1900, 2100)] int year,
-        CancellationToken cancellationToken) =>
-        Ok(await reports.GetMonthlySummaryAsync(id, year, cancellationToken));
+        Guid accountId, [FromQuery, Range(1900, 2100)] int year, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(new GetMonthlySummaryQuery(accountId, year), cancellationToken));
 
-    /// <summary>Returns the top 5 customers by total balance across all their accounts.</summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">Up to 5 customers ordered by total balance descending.</response>
-    [HttpGet("api/reports/top-customers")]
-    [ProducesResponseType<IReadOnlyList<TopCustomerDto>>(StatusCodes.Status200OK)]
     [Authorize(Roles = "Admin")]
+    [HttpGet("top-customers")]
     public async Task<ActionResult<IReadOnlyList<TopCustomerDto>>> GetTopCustomers(
-        CancellationToken cancellationToken) =>
-        Ok(await reports.GetTopCustomersAsync(cancellationToken));
+        CancellationToken cancellationToken)
+        => Ok(await mediator.Send(new GetTopCustomersQuery(), cancellationToken));
 
-    /// <summary>Searches transactions with optional filters and paging.</summary>
-    /// <param name="query">Optional filters (account, types, amount range, date range, text) and paging.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <response code="200">A page of matching transactions.</response>
-    /// <response code="400">Invalid paging parameters.</response>
-    [HttpGet("api/transactions/search")]
-    [ProducesResponseType<PagedDto<TransactionSearchLineDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [Authorize(Roles = "Admin")]
+    [HttpGet("transactions/search")]
     public async Task<ActionResult<PagedDto<TransactionSearchLineDto>>> SearchTransactions(
-        [FromQuery] TransactionSearchQuery query,
-        CancellationToken cancellationToken) =>
-        await reports.SearchTransactionsAsync(query, cancellationToken);
+        [FromQuery] TransactionSearchQuery query, CancellationToken cancellationToken)
+        => Ok(await mediator.Send(new SearchTransactionsQuery(query), cancellationToken));
 }

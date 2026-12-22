@@ -32,7 +32,7 @@ public sealed class OpenAccountHandler(
         while (await accounts.AccountNumberExistsAsync(accountNumber, cancellationToken));
 
         var now = clock.UtcNow;
-        var account = Account.Open(cmd.CustomerId, accountNumber, cmd.Type, now);
+        var account = Account.Open(cmd.CustomerId, accountNumber, cmd.Type!.Value, now);
         accounts.Add(account);
 
         if (cmd.OpeningDeposit > 0m)
