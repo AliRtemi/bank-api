@@ -1,6 +1,7 @@
-﻿using FluentValidation;
+﻿using BankApi.Domain.Commands;
+using FluentValidation;
 
-namespace BankApi.Application.Auth.Commands.Register;
+namespace BankApi.Domain.Validators;
 
 public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 {

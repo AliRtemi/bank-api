@@ -1,6 +1,10 @@
-﻿using MediatR;
+﻿using System.Text.Json.Serialization;
 using BankApi.Domain.Dtos;
+using MediatR;
 
 namespace BankApi.Domain.Commands;
 
-public sealed record DepositCommand(Guid AccountId, decimal Amount, string? Reference) : IRequest<TransactionDto>;
+public sealed record DepositCommand(
+    [property: JsonIgnore]  Guid AccountId, 
+    decimal Amount, 
+    string? Reference) : IRequest<TransactionDto>;

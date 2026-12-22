@@ -1,9 +1,7 @@
-﻿using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Customers;
-using BankApi.Domain.Dtos;
+﻿using BankApi.Domain.Dtos;
 using BankApi.Domain.Entities;
 
-namespace BankApi.Application.Common.Absteraction;
+namespace BankApi.Domain.Contracts;
 
 public interface ICustomerRepository : IBaseRepository<Customer>
 {

@@ -1,6 +1,4 @@
-﻿using BankApi.Application.Common.Absteraction;
-using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Common.Exceptions;
+﻿using BankApi.Application.Common.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace BankApi.Infrastructure.Persistence.Repositories;

@@ -1,8 +1,4 @@
-﻿using BankApi.Application.Common.Absteraction;
-using BankApi.Application.Common.Abstractions;
-using BankApi.Application.Customers;
-using BankApi.Domain.Dtos;
-using BankApi.Domain.Entities;
+﻿using BankApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace BankApi.Infrastructure.Persistence.Repositories;

@@ -1,10 +1,11 @@
-﻿using BankApi.Domain.Enums;
-using MediatR;
+﻿using System.Text.Json.Serialization;
 using BankApi.Domain.Dtos;
+using BankApi.Domain.Enums;
+using MediatR;
 
 namespace BankApi.Domain.Commands;
 
 public sealed record OpenAccountCommand(
-    Guid CustomerId,
+    [property: JsonIgnore] Guid CustomerId,
     AccountType Type,
     decimal OpeningDeposit) : IRequest<AccountDto>;

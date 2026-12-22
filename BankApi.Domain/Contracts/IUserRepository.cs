@@ -1,6 +1,6 @@
 ﻿using BankApi.Domain.Entities;
 
-namespace BankApi.Application.Common.Abstractions;
+namespace BankApi.Domain.Contracts;
 
 public interface IUserRepository : IBaseRepository<User>
 {

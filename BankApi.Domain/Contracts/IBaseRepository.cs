@@ -1,7 +1,8 @@
 ﻿using System.Security.Principal;
 using BankApi.Domain.Entities;
 
-namespace BankApi.Application.Common.Abstractions;
+
+namespace BankApi.Domain.Contracts;
 
 public interface IBaseRepository<T> where T : class, IEntity
 {

@@ -4,6 +4,7 @@ using BankApi.Domain.Enums;
 using FluentValidation.TestHelper;
 using Microsoft.Extensions.Options;
 using WebApplication1.Validators;
+using BankApi.Domain.Validators;
 
 namespace BankApi.Application.Tests;
 

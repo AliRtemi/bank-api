@@ -1,5 +1,4 @@
-﻿using BankApi.Application.Common.Absteraction;
-using BankApi.Application.Common.Abstractions;
+﻿using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Options;
 using BankApi.Infrastructure.Persistence;
 using BankApi.Infrastructure.Persistence.Repositories;

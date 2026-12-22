@@ -1,6 +1,4 @@
-﻿using BankApi.Application.Common.Absteraction;
-
-namespace BankApi.Application.Common.Abstractions;
+﻿namespace BankApi.Domain.Contracts;
 
 public interface IUnitOfWork
 {

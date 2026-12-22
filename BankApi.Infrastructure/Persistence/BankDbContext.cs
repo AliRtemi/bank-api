@@ -1,7 +1,4 @@
-﻿using BankApi.Application.Common.Absteraction;
-using BankApi.Application.Common.Abstractions;
-using BankApi.Domain.Entities;
-using BankApi.Domain.Enums;
+﻿using BankApi.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace BankApi.Infrastructure.Persistence;

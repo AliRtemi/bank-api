@@ -1,9 +1,4 @@
-﻿using BankApi.Application.Accounts.Commands.Deposit;
-using BankApi.Application.Accounts.Commands.Withdraw;
-using BankApi.Application.Accounts.Queries.GetAccountTransactions;
-using BankApi.Application.Transfers.Commands.Transfer;
-using BankApi.Domain.Dtos;
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,8 +13,7 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
 {
     /// <summary>Deposits money into an active or frozen account.</summary>
     /// <param name="id">Account id.</param>
-    /// <param name="request">Deposit amount and optional reference.</param>
-    /// <param name="handler">Deposit handler.</param>
+    /// <param name="command">Deposit amount and optional reference.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <response code="200">Deposit succeeded.</response>
     /// <response code="400">Invalid amount.</response>
@@ -34,15 +28,13 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<TransactionDto>> Deposit(
         Guid id,
-        AmountRequest request,
-        [FromServices] DepositHandler handler,
+        DepositCommand command,
         CancellationToken cancellationToken) =>
-        await sender.Send(new DepositCommand(id, request.Amount, request.Reference), cancellationToken);
+        await sender.Send(command with { AccountId = id }, cancellationToken);
 
     /// <summary>Withdraws money from an active account.</summary>
     /// <param name="id">Account id.</param>
-    /// <param name="request">Withdrawal amount and optional reference.</param>
-    /// <param name="handler">Withdraw handler.</param>
+    /// <param name="command">Withdrawal amount and optional reference.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <response code="200">Withdrawal succeeded.</response>
     /// <response code="400">Invalid amount.</response>
@@ -57,14 +49,12 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<TransactionDto>> Withdraw(
         Guid id,
-        AmountRequest request,
-        [FromServices] WithdrawHandler handler,
+        WithdrawCommand command,
         CancellationToken cancellationToken) =>
-        await sender.Send(new WithdrawCommand(id, request.Amount, request.Reference), cancellationToken);
+        await sender.Send(command with { AccountId = id }, cancellationToken);
 
     /// <summary>Transfers money between two accounts.</summary>
-    /// <param name="request">Source account, destination account, amount and reference.</param>
-    /// <param name="handler">Transfer handler.</param>
+    /// <param name="command">Source account, destination account, amount and reference.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <response code="200">Transfer succeeded (returns TransferOut and TransferIn).</response>
     /// <response code="400">Invalid transfer request.</response>
@@ -78,16 +68,12 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<IReadOnlyList<TransactionDto>>> Transfer(
-        TransferRequest request,
-        [FromServices] TransferHandler handler,
+        TransferCommand command,
         CancellationToken cancellationToken) =>
-        Ok(await sender.Send(
-            new TransferCommand(request.FromAccountId!.Value, request.ToAccountId!.Value, request.Amount, request.Reference),
-            cancellationToken));
+        Ok(await sender.Send(command, cancellationToken));
 
     /// <summary>Lists transactions for an account, newest first.</summary>
     /// <param name="id">Account id.</param>
-    /// <param name="handler">Get account transactions handler.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <response code="200">List of transactions.</response>
     /// <response code="404">Account not found.</response>
@@ -96,7 +82,6 @@ public sealed class TransactionsController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<TransactionDto>>> GetByAccount(
         Guid id,
-        [FromServices] GetAccountTransactionsHandler handler,
         CancellationToken cancellationToken) =>
         Ok(await sender.Send(new GetAccountTransactionsQuery(id), cancellationToken));
 }

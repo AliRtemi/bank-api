@@ -1,5 +1,4 @@
-﻿using BankApi.Application.Common.Absteraction;
-using BankApi.Application.Common.Abstractions;
+﻿using BankApi.Application.Common.Abstractions;
 using BankApi.Application.Common.Exceptions;
 using BankApi.Domain.Entities;
 using BankApi.Domain.Enums;

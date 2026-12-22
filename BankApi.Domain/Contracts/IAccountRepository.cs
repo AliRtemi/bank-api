@@ -1,6 +1,7 @@
 ﻿using BankApi.Domain.Entities;
+using BankApi.Domain.Dtos;
 
-namespace BankApi.Application.Common.Abstractions;
+namespace BankApi.Domain.Contracts;
 
 public interface IAccountRepository : IBaseRepository<Account>
 {
